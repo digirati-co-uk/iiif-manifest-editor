@@ -28,6 +28,7 @@
     "@manifest-editor/components": "workspace:*",
     "@manifest-editor/creator-api": "workspace:*",
     "@manifest-editor/creators": "workspace:*",
+    "@manifest-editor/diff": "workspace:*",
     "@manifest-editor/editors": "workspace:*",
     "@manifest-editor/exhibition-preset": "workspace:*",
     "@manifest-editor/i18n": "workspace:*",
