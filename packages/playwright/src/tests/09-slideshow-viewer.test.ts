@@ -215,8 +215,59 @@ async function importSlideshow(page: Page, fixture: string) {
   await expect(format).toBeHidden();
 }
 
+const inlineEdit = (page: Page) =>
+  page.getByRole("group", { name: "Preview editing" }).getByRole("button", { name: "Inline edit", exact: true });
+
 const item = (page: Page, title: string) =>
   page.getByRole("article").filter({ hasText: title }).getByRole("button").first();
+
+test("focuses a slide's rich text when selected in its preview", async ({ page }) => {
+  await importSlideshow(page, kitchenSink);
+  await item(page, "Image right editorial test").click();
+  const iframe = page.locator('iframe[title="Exhibition preview"]');
+  if (!(await iframe.isVisible())) {
+    await page
+      .locator(".exhibition-slideshow-current-toolbar")
+      .getByRole("button", { name: "Preview", exact: true })
+      .click();
+  }
+  await expect(inlineEdit(page)).toHaveAttribute("aria-pressed", "true");
+  const slide = iframe.contentFrame().locator(".delft-slide:not([inert])");
+  await slide.locator('[data-iiif-path="/summary"]').click();
+  await expect(page.getByRole("tab", { name: "Text content", exact: true })).toHaveAttribute("aria-selected", "true");
+  const summary = page.getByRole("tabpanel", { name: "Text content" }).locator("[contenteditable=true]");
+  await expect(summary).toBeFocused();
+  await expect(page.locator(".exhibition-preview-field-ring")).toBeVisible();
+  // The whole value is selected, ready to be replaced or clicked into.
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString().trim().length || 0)).toBeGreaterThan(20);
+});
+
+test("stays on a tour step while its text is edited from the preview", async ({ page }) => {
+  await importSlideshow(page, kitchenSink);
+  await item(page, "Linear tour").click();
+  const iframe = page.locator('iframe[title="Exhibition preview"]');
+  if (!(await iframe.isVisible())) {
+    await page
+      .locator(".exhibition-slideshow-current-toolbar")
+      .getByRole("button", { name: "Preview", exact: true })
+      .click();
+  }
+  const frame = iframe.contentFrame();
+  const slide = frame.locator(".delft-slide:not([inert])");
+  const next = frame.getByRole("button", { name: "Next slide", exact: true });
+  await next.click();
+  await next.click();
+  await expect(slide).toContainText("Linear step two");
+  const edit = inlineEdit(page);
+  await edit.click();
+  await expect(slide).toContainText("Linear step two");
+  await edit.click();
+  await expect(slide).toContainText("Linear step two");
+  await slide.locator('[data-iiif-type="TextualBody"]').first().click();
+  await expect(page.getByRole("tab", { name: "HTML", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(slide.locator("[data-iiif-active]").first()).toBeVisible();
+  await expect(slide).toContainText("Linear step two");
+});
 
 test("edits an imported slideshow, updates the live viewer, and preserves the saved manifest", async ({
   page,

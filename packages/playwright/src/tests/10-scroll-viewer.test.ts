@@ -435,6 +435,92 @@ test("opens the live viewer from the dedicated scroll editor route", async ({ pa
   await expect(iframe.contentFrame().locator("#s0")).toContainText("Scrolling exhibition kitchen sink");
 });
 
+test("edits fields from the live preview while links and controls keep working", async ({ page }) => {
+  await importFixture(page, kitchen, "/exhibition/scroll");
+  await page
+    .getByRole("navigation", { name: "Editor panels" })
+    .getByRole("button", { name: "Preview", exact: true })
+    .click();
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  const heading = frame.getByRole("heading", { name: "Scrolling exhibition kitchen sink", exact: true });
+  const edit = page
+    .getByRole("group", { name: "Preview editing" })
+    .getByRole("button", { name: "Inline edit", exact: true });
+  await expect(heading).toBeVisible();
+  // On from the start, with nothing added to the page.
+  await expect(edit).toHaveAttribute("aria-pressed", "true");
+  await expect(heading.locator('[data-iiif-path="/label"]')).toBeVisible();
+  await expect(frame.locator(".exv-toolbar")).toHaveCount(0);
+  await heading.locator('[data-iiif-path="/label"]').hover();
+  await expect(frame.locator(".exv-toolbar")).toContainText("Exhibition title");
+  await heading.locator('[data-iiif-path="/label"]').click();
+  await expect(page.getByRole("tab", { name: "Descriptive", exact: true })).toHaveAttribute("aria-selected", "true");
+  const title = page.getByRole("textbox", { name: "Label (English)", exact: true }).first();
+  await expect(title).toBeFocused();
+  await title.fill("Updated exhibition title");
+  await title.blur();
+  const updatedHeading = frame.getByRole("heading", { name: "Updated exhibition title", exact: true });
+  await expect(updatedHeading).toBeVisible();
+  // The highlight goes once the field is left.
+  await expect(frame.locator("[data-iiif-active]")).toHaveCount(0);
+
+  // A blank field is offered over the page, and takes ordinary typing, spaces included.
+  await frame.locator("#s8").scrollIntoViewIfNeeded();
+  await frame.locator(".exv-add", { hasText: "Add summary" }).first().click();
+  const summary = page.getByRole("textbox", { name: /^summary \(English\)$/i });
+  await expect(summary).toBeFocused();
+  await summary.pressSequentially("Added from the preview ", { delay: 20 });
+  await expect(summary).toBeFocused();
+  await expect(summary).toHaveValue("Added from the preview ");
+
+  // The contents list still opens and navigates. The pencil edits the entry instead.
+  await frame.getByRole("button", { name: "Updated exhibition title", exact: true }).click();
+  const contents = frame.getByRole("dialog", { name: "Table of contents" });
+  const link = contents.getByRole("link", { name: "Long text section", exact: true });
+  await link.hover();
+  await frame.getByRole("button", { name: "Edit slide title", exact: true }).click();
+  await expect(contents).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Text box", exact: true })).toHaveAttribute("aria-selected", "true");
+  await link.click();
+  await expect(contents).toBeHidden();
+  await expect(frame.locator("#s5")).toBeInViewport();
+
+  await edit.click();
+  await expect(frame.locator("[data-iiif-editable], .exv-overlay")).toHaveCount(0);
+});
+
+test("opens an image from its pencil in the sidebar of the scrolling editor", async ({ page }) => {
+  await importFixture(page, kitchen, "/exhibition/scroll");
+  await page
+    .getByRole("navigation", { name: "Editor panels" })
+    .getByRole("button", { name: "Preview", exact: true })
+    .click();
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  await frame.locator("#s3").evaluate((section) => section.scrollIntoView({ block: "start" }));
+  await expect(frame.locator('#s3 [data-iiif-area][data-iiif-path="/body"]').first()).toBeAttached();
+  await frame.locator("#s3 .exhibition-canvas-panel").first().hover();
+  await frame.getByRole("button", { name: /^Edit image/ }).click();
+  await expect(page.getByRole("tab", { name: /^(Media|Choice)$/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("This field has no matching editor in this preset.")).toHaveCount(0);
+});
+
+test("returns from the full preview to the picked image on its own slide", async ({ page }) => {
+  await importFixture(page, kitchen, "/exhibition");
+  await page
+    .getByRole("navigation", { name: "Editor panels" })
+    .getByRole("button", { name: "Preview", exact: true })
+    .click();
+  const preview = page.locator('iframe[title="Exhibition preview"]');
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  await frame.locator("#s3").evaluate((section) => section.scrollIntoView({ block: "start" }));
+  await expect(frame.locator('#s3 [data-iiif-area][data-iiif-path="/body"]').first()).toBeAttached();
+  await frame.locator("#s3 .exhibition-canvas-panel").first().hover();
+  await frame.getByRole("button", { name: /^Edit image/ }).click();
+  await expect(preview).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Done", exact: true })).toBeVisible();
+  await expect(page.locator(".exhibition-slideshow-current-toolbar")).toContainText("Positioned image composition");
+});
+
 test("opens header contents, updates progress, and returns to the top", async ({ page }) => {
   await openScroll(page, kitchen, { route: "delft/scroll" });
   await page.locator(".exv-scroll-progress").getByRole("button").click();
