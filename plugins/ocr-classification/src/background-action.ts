@@ -4,7 +4,15 @@ import type {
   BackgroundActionRunContext,
   BackgroundActionTask,
 } from "@manifest-editor/shell";
+import { createElement, Fragment } from "react";
 import { type CanvasImageForClassification, getCanvasImageForClassification } from "./canvas-image";
+import { OcrClassificationConfig, requestOcrRoutingProfile } from "./config-modal";
+import {
+  DEFAULT_OCR_ROUTING_PROFILE,
+  isOcrRoutingProfile,
+  type OcrClassifierModel,
+  type OcrRoutingProfile,
+} from "./model-profile";
 import {
   createOcrDifficultyTag,
   formatOcrScore,
@@ -52,9 +60,9 @@ type OcrClassificationTaskResult =
     };
 
 export type OcrClassificationActionDependencies = {
-  prepareClassifier?: () => Promise<void>;
+  prepareClassifier?: (model: OcrClassifierModel) => Promise<void>;
   getCanvasImage?: (ctx: BackgroundActionRunContext, canvas: any) => Promise<CanvasImageForClassification | null>;
-  classifyImage?: (image: Blob) => Promise<OcrClassifierRun>;
+  classifyImage?: (image: Blob, model: OcrClassifierModel) => Promise<OcrClassifierRun>;
 };
 
 export function createOcrClassificationBackgroundAction(
@@ -72,17 +80,31 @@ export function createOcrClassificationBackgroundAction(
     order: 10,
     resourceTypes: ["Manifest"],
     resumable: true,
-    render: () => renderOcrClassificationResults(OCR_CLASSIFICATION_ACTION_ID),
+    render: (ctx) =>
+      createElement(
+        Fragment,
+        null,
+        createElement(OcrClassificationConfig, { vault: ctx.vault }),
+        renderOcrClassificationResults(OCR_CLASSIFICATION_ACTION_ID)
+      ),
     onResults: (ctx) => openOcrClassificationResults(ctx.definition.id, ctx.instance?.result),
     supports: (ctx) => {
       const manifest = ctx.vault.get(ctx.target as any) as any;
       return !!manifest?.items?.length;
     },
-    prepare: (ctx) => {
-      return createClassificationPlan(getManifestCanvases(ctx));
+    prepare: async (ctx) => {
+      const profile = await requestOcrRoutingProfile(ctx);
+      if (profile === false) {
+        return false;
+      }
+
+      return createClassificationPlan(getManifestCanvases(ctx), profile);
     },
     run: async (ctx) => {
-      const plan = ctx.plan || createClassificationPlan(getManifestCanvases(ctx));
+      const plan = ctx.plan || createClassificationPlan(getManifestCanvases(ctx), DEFAULT_OCR_ROUTING_PROFILE);
+      const profile = (plan.data as { profile?: unknown } | undefined)?.profile;
+      // Plans saved before profile selection must keep using the original model on resume.
+      const model = isOcrRoutingProfile(profile) ? profile : "legacy";
       const tasks = ctx.tasks.getAll();
       const pendingTasks = ctx.tasks.getPending();
 
@@ -101,7 +123,8 @@ export function createOcrClassificationBackgroundAction(
           "queued",
         );
         ctx.setActionStatus("running", "Loading OCR classifier");
-        await prepareClassifier();
+        ctx.appendActionLog("Loading OCR classifier", "info", { model });
+        await prepareClassifier(model);
 
         await ctx.tasks.runEach(
           async (task, { index, total }) => {
@@ -134,7 +157,7 @@ export function createOcrClassificationBackgroundAction(
                 };
               }
 
-              const classification = await classifyImage(image.blob);
+              const classification = await classifyImage(image.blob, model);
               const tag = createOcrDifficultyTag(classification.prediction);
               ctx.tags.upsertTag({ id: canvasId, type: "Canvas" }, tag);
 
@@ -203,9 +226,10 @@ export function createOcrClassificationBackgroundAction(
   };
 }
 
-function createClassificationPlan(canvases: any[]): BackgroundActionPlan {
+function createClassificationPlan(canvases: any[], profile: OcrRoutingProfile): BackgroundActionPlan {
   return {
     version: 1,
+    data: { profile },
     tasks: canvases.map((canvas, index) => {
       const canvasId = canvas?.id || `canvas-${index + 1}`;
       const canvasLabel = getCanvasLabel(canvas, canvasId);
@@ -270,14 +294,14 @@ function aggregateClassificationResult(tasks: BackgroundActionTask[]): OcrClassi
   return result;
 }
 
-async function defaultPrepareClassifier() {
+async function defaultPrepareClassifier(model: OcrClassifierModel) {
   const { loadOcrClassifier } = await import("./onnx-classifier");
-  await loadOcrClassifier();
+  await loadOcrClassifier(model);
 }
 
-async function defaultClassifyImage(image: Blob) {
+async function defaultClassifyImage(image: Blob, model: OcrClassifierModel) {
   const { runOcrClassifier } = await import("./onnx-classifier");
-  return runOcrClassifier(image);
+  return runOcrClassifier(image, model);
 }
 
 function throwIfAborted(signal: AbortSignal) {
