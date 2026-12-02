@@ -3,7 +3,7 @@ import { ExhibitionAudioWorkbench } from "./ExhibitionAudioEditor";
 import { getCanvasLayout, getPaintingImages } from "@manifest-editor/editor-api";
 import { ExhibitionImagesContent } from "./ExhibitionImagesEditor";
 import { Sidebar, SidebarContent } from "@manifest-editor/components";
-import { LanguageMapEditor } from "@manifest-editor/editors";
+import { descriptiveProperties, LanguageMapEditor, linkingProperties } from "@manifest-editor/editors";
 import { type EditorDefinition, ResourceEditingProvider, useLocalStorage } from "@manifest-editor/shell";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "react-aria-components";
@@ -88,6 +88,7 @@ function ExhibitionWorkbenchRightPanel({ preset = "default" }: { preset?: Workbe
   const canvas = useCanvas();
   const vault = useVault();
   const isInfoBox = Boolean(canvas?.behavior?.includes("info"));
+  const isAudioBox = isAudioCanvas(vault, canvas);
   const tourSupported = supportsTourSteps(vault, canvas);
 
   const tabs = useMemo(
@@ -95,6 +96,7 @@ function ExhibitionWorkbenchRightPanel({ preset = "default" }: { preset?: Workbe
     [preset, tourSupported]
   );
   const [selectedTab, setSelectedTab] = useState<RightPanelTab>("layout");
+  const [previewDetails, setPreviewDetails] = useState<"descriptive" | "linking" | null>(null);
   const requestedTab = useSlideshowWorkbenchState((state) => state.requestedTab);
   const clearRequestedTab = useSlideshowWorkbenchState((state) => state.clearRequestedTab);
   const setShowTourSteps = useSlideshowWorkbenchState((state) => state.setShowTourSteps);
@@ -122,6 +124,13 @@ function ExhibitionWorkbenchRightPanel({ preset = "default" }: { preset?: Workbe
   }, []);
 
   useEffect(() => {
+    if (requestedTab === "descriptive" || requestedTab === "linking") {
+      setPreviewDetails(requestedTab);
+      clearRequestedTab();
+      return;
+    }
+    if (requestedTab) setPreviewDetails(null);
+    if (isAudioBox) return;
     if (requestedTab && tabs.some((tab) => tab.id === requestedTab)) {
       const tab = requestedTab as RightPanelTab;
       setSelectedTab(tab);
@@ -133,7 +142,7 @@ function ExhibitionWorkbenchRightPanel({ preset = "default" }: { preset?: Workbe
       }
       clearRequestedTab();
     }
-  }, [clearRequestedTab, requestedTab, setCenterPanelMode, setShowTourSteps, tabs]);
+  }, [clearRequestedTab, isAudioBox, requestedTab, setCenterPanelMode, setShowTourSteps, tabs]);
 
   useEffect(() => {
     if (selectedTab === "tour" && !tourSupported) {
@@ -154,7 +163,20 @@ function ExhibitionWorkbenchRightPanel({ preset = "default" }: { preset?: Workbe
 
   // For info-box canvases inside the slideshow singleTab context, render the
   // dedicated InfoBoxPanel directly — no nested tabs, no double toggle.
-  if (isAudioCanvas(vault, canvas)) return <ExhibitionAudioWorkbench />;
+  if (previewDetails) {
+    const editor = previewDetails === "descriptive" ? descriptiveProperties : linkingProperties;
+    return (
+      <Sidebar>
+        <SidebarContent>
+          <Button className="mx-4 mt-4 rounded border px-2 py-1 text-sm" onPress={() => setPreviewDetails(null)}>
+            Back to slide settings
+          </Button>
+          {editor.component({})}
+        </SidebarContent>
+      </Sidebar>
+    );
+  }
+  if (isAudioBox) return <ExhibitionAudioWorkbench />;
 
   if (isInfoBox) {
     return <InfoBoxPanel />;

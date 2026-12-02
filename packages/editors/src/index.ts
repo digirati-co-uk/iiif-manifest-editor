@@ -5,6 +5,7 @@ export * from "./definitions";
 export * from "./definitions/components";
 export * from "./helpers";
 export * from "./helpers/annotation-editing";
+export * from "./helpers/canvas-image-selection";
 export * from "./helpers/center-rectangles";
 export * from "./helpers/choice-painting-annotations";
 export * from "./helpers/constrain-position";

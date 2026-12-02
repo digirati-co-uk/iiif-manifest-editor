@@ -28,7 +28,7 @@ import {
   useExhibitionTemplateControls,
 } from "./SlideBehaviours";
 import { getLanguageMapHtml } from "./summary-html";
-import { ExhibitionHtmlSummaryEditor } from "./ExhibitionSummaryEditor";
+import { ExhibitionHtmlSummaryEditor, ExhibitionTextMetadata } from "./ExhibitionSummaryEditor";
 import { isOpeningSplashCanvas } from "./opening-splash";
 
 export const exhibitionCanvasEditor: EditorDefinition = {
@@ -146,6 +146,7 @@ export function ExhibitionCanvasAdvancedContent() {
       ) : null}
 
       {tourSupported && !isOpeningCover ? <TourStepsSummary canvas={canvas} /> : null}
+      {isOpeningCover ? <ExhibitionTextMetadata /> : null}
     </ResourceEditingProvider>
   );
 }

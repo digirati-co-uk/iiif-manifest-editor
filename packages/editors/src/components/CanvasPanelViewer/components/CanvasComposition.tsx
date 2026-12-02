@@ -40,6 +40,7 @@ import {
 import { useAddCanvasImage } from "../../CanvasLayout/useAddCanvasImage";
 import { useStore } from "zustand";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useCanvasImageSelection } from "../../../helpers/canvas-image-selection";
 import {
   useAtlasStore,
   useCanvas,
@@ -414,6 +415,16 @@ export function CanvasComposition({ resizing, onResizeDone }: { resizing: boolea
   useEffect(() => {
     if (busy && resizing) onResizeDone();
   }, [busy, resizing, onResizeDone]);
+
+  const requested = useCanvasImageSelection((state) => state.annotationId);
+  useEffect(() => {
+    if (!requested || busy || resizing) return;
+    const image = images.find((item) => item.id === requested);
+    const rect = image && (image.target as any)?.selector ? getAnnotationRectangle(vault, image, canvas) : null;
+    if (!image || !rect) return;
+    useCanvasImageSelection.getState().clear();
+    select(image.id, rect);
+  }, [requested, busy, resizing, images]);
 
   const activeImage = images.find((image) => image.id === active);
   const activeRect = activeImage ? getAnnotationRectangle(vault, activeImage, canvas) : null;

@@ -75,10 +75,8 @@ export const exhibitionEditorPreset = extendApp(
           hideTabs: [
             "@manifest-editor/overview",
             "@manifest-editor/technical-properties",
-            "@manifest-editor/linking-properties",
             "@manifest-editor/nav-place-editor",
             "@manifest-editor/canvas-structural",
-            "@manifest-editor/descriptive-properties",
             "@manifest-editor/overview-canvas-editor",
             "@manifest-editor/metadata",
           ],

@@ -11,6 +11,7 @@ import { useVault, useManifest } from "react-iiif-vault";
 import { exhibitionCenterPanel } from "./center-panels/ExhibitionCenterPanel";
 import { exhibitionRemotePreviewPanel } from "./center-panels/ExhibitionRemotePreviewPanel";
 import { useExhibitionTemplate } from "./helpers/exhibition-template";
+import { useExhibitionPreviewReveal } from "./helpers/exhibition-preview-reveal";
 import { exhibitionGridLeftPanel } from "./left-panels/ExhibitionGrid";
 import { exhibitionOverviewLeftPanel } from "./left-panels/ExhibitionOverview";
 import { exhibitionThemeLeftPanel } from "./left-panels/ExhibitionTheme";
@@ -28,6 +29,7 @@ export const exhibitionBackgroundTask: BackgroundPanel = {
 };
 
 function ExhibitionBackgroundPanel() {
+  useExhibitionPreviewReveal();
   const { metadata } = useApp();
   const template = useExhibitionTemplate();
   const manifest = useManifest();

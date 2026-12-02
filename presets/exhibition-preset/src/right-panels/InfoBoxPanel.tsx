@@ -3,7 +3,7 @@ import { BehaviorEditor, DimensionsTriplet, InputContainer, LanguageMapEditor } 
 import { type EditorDefinition, ResourceEditingProvider, useEditor, useLocalStorage } from "@manifest-editor/shell";
 import { useCanvas, useManifest, useVault } from "react-iiif-vault";
 import { isEditableExhibitionCanvas, isInfoBoxCanvas } from "../helpers";
-import { ExhibitionHtmlSummaryEditor, ExhibitionTextMetadata } from "./ExhibitionSummaryEditor";
+import { ExhibitionHtmlSummaryEditor, ExhibitionRequiredStatementEditor, ExhibitionTextMetadata } from "./ExhibitionSummaryEditor";
 import {
   computeFitWidth,
   type DisplayWidth,
@@ -81,6 +81,7 @@ export function InfoBoxPanel() {
                 <SimpleFieldLabel>Title</SimpleFieldLabel>
                 <div className="mt-2">
                   <LanguageMapEditor dispatchType="label" disableMultiline disallowHTML />
+                  <ExhibitionHtmlSummaryEditor resource={canvas} />
                 </div>
               </SimpleField>
             ) : (
@@ -167,6 +168,7 @@ export function InfoBoxPanel() {
 
           {/* Metadata closes the panel's text content */}
           <ResourceEditingProvider resource={canvas}>
+            <ExhibitionRequiredStatementEditor />
             <ExhibitionTextMetadata />
           </ResourceEditingProvider>
         </div>

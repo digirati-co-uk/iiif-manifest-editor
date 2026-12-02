@@ -189,6 +189,8 @@ function MetadataRow({
 
   return (
     <fieldset
+      data-metadata-index={index}
+      data-metadata-id={item.id}
       aria-label={t("messages.metadataItem", { number: index + 1 })}
       className="mb-2 rounded border border-gray-200 bg-white p-0 shadow-sm focus-within:ring focus-within:ring-me-primary-500"
       ref={setNodeRef}
@@ -225,6 +227,7 @@ function MetadataRow({
           </span>
         </ButtonReset>
         <ButtonReset
+          data-metadata-edit
           aria-label={
             isEditing
               ? t("messages.metadataDone", { number: index + 1 })
@@ -250,6 +253,7 @@ function MetadataRow({
         <div className="border-t border-gray-200 px-2 pb-2 pt-3">
           <LanguageFieldEditor
             autoFocus
+            containerId={`${item.id}_label_container`}
             disallowHTML
             fields={item.label || emptyLanguageMap}
             focusId={item.id}
@@ -258,6 +262,7 @@ function MetadataRow({
             onSave={(label: any) => onSaveLabel(label.toInternationalString())}
           />
           <LanguageFieldEditor
+            containerId={`${item.id}_value_container`}
             fields={item.value || emptyLanguageMap}
             focusId={`${item.id}_value`}
             label={t("metadata.value")}
@@ -400,7 +405,7 @@ export function Metadata({ renderItemActions, children, embedded }: MetadataProp
   );
 
   return (
-    <PaddedSidebarContainer className={embedded ? "p-0" : undefined}>
+    <PaddedSidebarContainer id={descriptive.metadata.containerId()} className={embedded ? "p-0" : undefined}>
       <DndContext
         accessibility={accessibility}
         collisionDetection={closestCenter}

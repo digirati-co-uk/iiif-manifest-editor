@@ -169,10 +169,14 @@ export function resolveExhibitionPreviewUrl(previewUrl: string): URL {
     url.host = "localhost:5174";
     // A second local project may already occupy the default viewer port.
     try {
-      const override = window.localStorage?.getItem("exhibition-viewer-local-origin");
+      const override =
+        getConfiguredLocalViewerOrigin() || window.localStorage?.getItem("exhibition-viewer-local-origin");
       if (override) {
         const local = new URL(override);
-        if (["localhost", "127.0.0.1", "[::1]"].includes(local.hostname) && ["http:", "https:"].includes(local.protocol)) {
+        if (
+          ["localhost", "127.0.0.1", "[::1]"].includes(local.hostname) &&
+          ["http:", "https:"].includes(local.protocol)
+        ) {
           url.protocol = local.protocol;
           url.host = local.host;
         }
@@ -183,6 +187,14 @@ export function resolveExhibitionPreviewUrl(previewUrl: string): URL {
   }
 
   return url;
+}
+
+function getConfiguredLocalViewerOrigin() {
+  try {
+    return process.env.NEXT_PUBLIC_EXHIBITION_VIEWER_LOCAL_ORIGIN;
+  } catch {
+    return undefined;
+  }
 }
 
 function setString(params: URLSearchParams, key: string, value: string | undefined) {
