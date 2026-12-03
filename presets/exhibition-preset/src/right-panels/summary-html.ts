@@ -129,7 +129,7 @@ function sanitizeNode(node: Node) {
   }
 }
 
-function toLanguageMap(value: unknown): Record<string, string[]> {
+export function toLanguageMap(value: unknown): Record<string, string[]> {
   if (!value) return {};
   if (typeof value === "string") return { none: [value] };
   if (Array.isArray(value)) return { none: value.filter((item): item is string => typeof item === "string") };
