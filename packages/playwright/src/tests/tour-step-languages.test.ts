@@ -43,8 +43,8 @@ test("edits tour step translations and preserves existing languages", async ({ p
                     type: "Annotation",
                     motivation: "painting",
                     target: canvasId,
-                    label: { en: ["Original image"], nl: ["Oorspronkelijke afbeelding"] },
-                    summary: { en: ["<p>Image summary</p>"], nl: ["<p>Afbeelding</p>"] },
+                    label: { en: ["Original image"], de: ["Ursprüngliches Bild"] },
+                    summary: { en: ["<p>Image summary</p>"], de: ["<p>Bildbeschreibung</p>"] },
                     body: { id: imageId, type: "Image", format: "image/svg+xml", width: 800, height: 600 },
                   },
                 ],
@@ -77,7 +77,6 @@ test("edits tour step translations and preserves existing languages", async ({ p
   await page.goto(`${new URL(page.url()).pathname}/exhibition/scroll`);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Settings", exact: true });
-  await settings.getByLabel("Available languages", { exact: true }).fill("en, cy");
   await settings.getByRole("checkbox", { name: "Advanced language mode", exact: true }).check();
   await settings.getByRole("button", { name: "Close", exact: true }).click();
 
@@ -101,10 +100,10 @@ test("edits tour step translations and preserves existing languages", async ({ p
 
   const painting = page.locator(`[data-exhibition-tour-step-id="${imageStep.id}"]`);
   await painting.getByRole("button", { name: "Edit", exact: true }).click();
-  await painting.getByRole("combobox", { name: "Language", exact: true }).selectOption("nl");
+  await painting.getByRole("combobox", { name: "Language", exact: true }).selectOption("de");
   const paintingLabel = painting.getByRole("textbox", { name: "Label", exact: true });
-  await expect(paintingLabel).toHaveValue("Oorspronkelijke afbeelding");
-  await paintingLabel.fill("Afbeelding");
+  await expect(paintingLabel).toHaveValue("Ursprüngliches Bild");
+  await paintingLabel.fill("Bild");
   await painting.getByRole("button", { name: "Finish editing", exact: true }).click();
 
   const downloading = page.waitForEvent("download");
@@ -117,7 +116,7 @@ test("edits tour step translations and preserves existing languages", async ({ p
     expect.objectContaining({ language: "cy", value: "<h2>Rhanbarth</h2><p>Crynodeb Cymraeg</p>" }),
   ]);
   expect(exported.items[0].items[0].items[0]).toMatchObject({
-    label: { en: ["Original image"], nl: ["Afbeelding"] },
-    summary: { en: ["<p>Image summary</p>"], nl: ["<p>Afbeelding</p>"] },
+    label: { en: ["Original image"], de: ["Bild"] },
+    summary: { en: ["<p>Image summary</p>"], de: ["<p>Bildbeschreibung</p>"] },
   });
 });
