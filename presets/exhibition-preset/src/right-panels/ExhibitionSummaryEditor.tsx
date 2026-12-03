@@ -14,15 +14,13 @@ import {
   ResourceEditingProvider,
   useEditor,
 } from "@manifest-editor/shell";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useCanvas, useVault } from "react-iiif-vault";
 import { isEditableExhibitionCanvas, isInfoBoxCanvas } from "../helpers";
 import { useSlideshowWorkbenchState } from "../slideshow-content-positioning";
-import {
-  normalizeSummaryForHtmlEditor,
-  normalizeSummaryForSave,
-} from "./summary-html";
+import { normalizeSummaryForSave, summaryFieldValue } from "./summary-html";
 import { isOpeningSplashResource } from "./opening-splash";
+import { ExhibitionMetadataTab } from "../metadata/ExhibitionMetadataPanel";
 
 export const exhibitionSummaryEdtior: EditorDefinition = {
   id: "@exhibition/summary-editor",
@@ -66,7 +64,20 @@ export function ExhibitionSummaryContent() {
       <LanguageMapEditor dispatchType="label" />
       <ExhibitionHtmlSummaryEditor resource={canvas} />
       <ExhibitionRequiredStatementEditor />
+      <ExhibitionTextMetadata />
     </ResourceEditingProvider>
+  );
+}
+
+/** Descriptive metadata sits at the bottom of every slide's text content. Render inside a ResourceEditingProvider. */
+export function ExhibitionTextMetadata() {
+  return (
+    <section aria-labelledby="exhibition-text-metadata" className="mt-6">
+      <h3 id="exhibition-text-metadata" className="m-0 mb-3 text-sm font-semibold">
+        Metadata
+      </h3>
+      <ExhibitionMetadataTab embedded />
+    </section>
   );
 }
 
@@ -80,12 +91,14 @@ export function ExhibitionRequiredStatementEditor() {
       <InputLabel htmlFor={requiredStatement.focusId()}>Required statement</InputLabel>
       <InputFieldset id={requiredStatement.focusId()}>
         <LanguageFieldEditor
+          containerId={`${requiredStatement.containerId()}_label`}
           focusId={`${requiredStatement.focusId()}_label`}
           label="Label"
           fields={statement?.label || { none: [] }}
           onSave={(e: any) => requiredStatement.updateLabel(e.toInternationalString())}
         />
         <LanguageFieldEditor
+          containerId={`${requiredStatement.containerId()}_value`}
           focusId={`${requiredStatement.focusId()}_value`}
           label="Value"
           disallowHTML={false}
@@ -103,22 +116,26 @@ export function ExhibitionHtmlSummaryEditor({
   resource: { id: string; type?: string; summary?: InternationalString | null };
 }) {
   const vault = useVault();
+  const typed = useRef<{ id: string; value: InternationalString } | null>(null);
   const fields = useMemo(
-    () => normalizeSummaryForHtmlEditor(resource.summary),
-    [resource.summary],
+    () => summaryFieldValue(resource.summary, typed.current?.id === resource.id ? typed.current.value : null),
+    [resource.id, resource.summary],
   );
 
   const saveSummary: MetadataSave = (data) => {
+    const value = data.toInternationalString();
+    typed.current = { id: resource.id, value };
     vault.modifyEntityField(
       resource as any,
       "summary",
-      normalizeSummaryForSave(data.toInternationalString()),
+      normalizeSummaryForSave(value),
     );
   };
 
   return (
     <TiptapLanguageFieldEditor
       key={resource.id}
+      containerId={`container_${resource.id}_${resource.type}_summary`}
       label="summary"
       disallowHTML={false}
       metadataKey="summary"

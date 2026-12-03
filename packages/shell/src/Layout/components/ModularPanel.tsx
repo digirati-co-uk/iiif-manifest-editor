@@ -269,6 +269,7 @@ export function ModularPanel({
   return (
     <LayoutTitleReactContext.Provider value={_setCustomTitle}>
       <ModularPanelWrapper
+        data-panel-id={panel.id}
         data-modal={isModal}
         data-state={transition}
         data-flipped={isLeft}

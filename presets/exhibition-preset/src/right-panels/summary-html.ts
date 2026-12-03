@@ -68,6 +68,16 @@ export function normalizeSummaryForSave(value: InternationalString): Internation
   return Object.keys(normalized).length ? normalized : { none: [""] };
 }
 
+/**
+ * What the summary field should be given. Saving tidies the text (wrapping it in a paragraph and trimming it), and
+ * handing that straight back rebuilds the input mid-word. While the stored value is still the tidied form of what
+ * was last typed, the field keeps exactly what was typed.
+ */
+export function summaryFieldValue(stored: unknown, typed: InternationalString | null): InternationalString {
+  if (typed && JSON.stringify(normalizeSummaryForSave(typed)) === JSON.stringify(stored)) return typed;
+  return normalizeSummaryForHtmlEditor(stored);
+}
+
 export function getLanguageMapHtml(value: unknown): string {
   return Object.values(normalizeSummaryForHtmlEditor(value))
     .flatMap((item) => (Array.isArray(item) ? item : [item]))
@@ -119,7 +129,7 @@ function sanitizeNode(node: Node) {
   }
 }
 
-function toLanguageMap(value: unknown): Record<string, string[]> {
+export function toLanguageMap(value: unknown): Record<string, string[]> {
   if (!value) return {};
   if (typeof value === "string") return { none: [value] };
   if (Array.isArray(value)) return { none: value.filter((item): item is string => typeof item === "string") };

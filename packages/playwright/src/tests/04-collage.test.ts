@@ -70,10 +70,6 @@ async function openDelft(page: Page) {
   await page.waitForURL(/\/editor\//);
   const projectPath = new URL(page.url()).pathname.split("/").slice(0, 3).join("/");
   await page.goto(`${projectPath}/exhibition`);
-  const skip = page.getByRole("button", { name: "Skip for now" });
-  await skip.click();
-  const hint = page.getByRole("alertdialog");
-  await hint.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Edit slide Citarum River, then and now", exact: true }).click();
   await page
     .locator(".exhibition-slideshow-current-toolbar")

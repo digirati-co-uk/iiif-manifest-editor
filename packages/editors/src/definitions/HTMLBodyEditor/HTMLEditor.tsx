@@ -37,7 +37,7 @@ function HTMLEditorItem({ item }: { item: Reference }) {
 
   return (
     <>
-      <InputContainer $wide>
+      <InputContainer $wide id={value.containerId()}>
         <InputLabel>{t("ui.htmlBody")}</InputLabel>
 
         <RichTextLanguageField
