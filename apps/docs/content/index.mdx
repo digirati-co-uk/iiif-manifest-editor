@@ -11,6 +11,52 @@ An open-source, IIIF editing tool, the Manifest Editor is designed to provide a 
 
 - [Access the latest version](https://manifest-editor.digirati.services/)
 
+## **Manifest Editor – December 2026 – New Features & Improvements**
+
+This update brings new ways to build and preview IIIF exhibitions. You can edit from a live preview, use recordings alongside images and text, and choose which information to bring in when adding material from an existing IIIF Manifest.
+
+---
+
+### **Exhibition Editing & Preview**
+
+#### **Edit from the live preview**
+
+With **Inline edit** enabled, you can select a title, image or tour stop in the exhibition preview to open the relevant editor. Editable fields are highlighted as you move through the preview, and **Show all** outlines the available fields. Turn off **Inline edit** whenever you want to see the exhibition as a visitor would.
+
+![The first canvas of TU Delft’s Irrigation knowledge exhibition shows two images of the Citarum River, with a pink outline and an edit pencil on the hovered image.](/december-2026-inline-editing.png)
+
+New exhibitions open with a choice of format, and you can change that choice later from the preview menu. In slideshow exhibitions, you can switch between **Preview** and **Edit** while working on a slide. Scrolling exhibitions also have a live preview. This update improves slide timing, tour navigation and the placement of text alongside images on smaller screens.
+
+#### **Audio slides with accompanying images**
+
+You can create an **audio slide** from a recording URL or bring in an existing IIIF audio canvas. Add an accompanying image to give the recording a visual context, or use the slide for audio alone. You can replace the recording while keeping the slide’s text and artwork.
+
+Visitors can play and seek through recordings directly in full-page, slideshow and scrolling exhibitions. You can show a waveform and save it in the Manifest so the viewer can display it without generating it again. Playback and artwork settings can be set for the exhibition and adjusted for individual slides.
+
+![An audio slide plays Mahler’s Symphony No. 3 with the score displayed above the playback controls.](/december-2026-audio-slide.png)
+
+*Example from the [IIIF Cookbook’s accompanying canvas recipe](https://iiif.io/api/cookbook/recipe/0014-accompanyingcanvas/).*
+
+See [Creating exhibitions using IIIF Manifests](./docs/exhibition-building) for further guidance.
+
+---
+
+### **Working with IIIF Content**
+
+#### **Choose which metadata to import**
+
+When adding material with the IIIF Browser, you can choose which metadata fields to copy from the source Manifest. Metadata already on the source canvas is kept. If you need a field later, **Original source metadata** lets you look it up and add it back. The metadata editor can also suggest fields, and eligible entries can be moved into the required statement so that credit or conditions of use are presented with the item.
+
+![Creator settings showing Publication/creation, Physical description and Contributors as the metadata labels to import.](/december-2026-metadata-import.png)
+
+In the Exhibition Editor, slide metadata is available under **Text content**, with a separate metadata panel for the exhibition as a whole. The Exhibition Viewer can also show slide metadata and credits in its information popups.
+
+#### **Image selection and sidebar improvements**
+
+Cropping and rotating an image in the IIIF Browser now carries the selected image and its adjustments through to the slide and its thumbnail. The editor’s sidebar tabs can scroll when there is limited space. If you prefer to see just the name of the current tab, enable **Compact tab selector** in Settings.
+
+See [Using the IIIF Browser](./docs/using-iiif-browser) for more on finding and adding IIIF content.
+
 ## **Manifest Editor – June 2026 \- New Features & Improvements**
 
 The latest Manifest Editor release introduces significant enhancements to manifest editing workflows, expanded viewer support, and a new plugin system that enables advanced extensibility for including or excluding additional editing features.
