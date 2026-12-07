@@ -1,6 +1,6 @@
 vi.mock("@manifest-editor/editors", () => ({ CanvasLayoutForm: () => null }));
 import { Vault } from "@iiif/helpers/vault";
-import { matchBasedOnResource } from "@manifest-editor/creator-api";
+import { CreatorResource, matchBasedOnResource } from "@manifest-editor/creator-api";
 import { describe, expect, test, vi } from "vitest";
 import { imageBrowserSlideCreator, keepIIIFBrowserNested } from "./image-browser-slide-creator";
 import { imageSlideCreator } from "./image-slide-creator";
@@ -250,6 +250,20 @@ test("imports a timed audio canvas with accompanying artwork and configured meta
     summary: { en: ["A recorded conversation"] },
     accompanyingCanvas: { id: "https://example.org/artwork", type: "Canvas", width: 600, height: 400, items: [] },
     metadata: [{ label: { en: ["Speaker"] }, value: { en: ["Jane"] } }],
+    annotations: [
+      {
+        id: "https://example.org/source-transcript",
+        type: "AnnotationPage",
+        items: [
+          {
+            id: "https://example.org/source-cue",
+            type: "Annotation",
+            target: "https://example.org/source-canvas#t=4,9",
+            body: { type: "TextualBody", value: "Opening line" },
+          },
+        ],
+      },
+    ],
     items: [
       {
         id: "https://example.org/source-page",
@@ -290,7 +304,64 @@ test("imports a timed audio canvas with accompanying artwork and configured meta
     behavior: ["no-audio-waveform", "image-cover", "audio", "w-12", "h-8"],
     metadata: [...source.metadata, { label: { en: ["Credit"] }, value: { en: ["Archive"] } }],
     items: [{ items: [{ target: "https://example.org/new/canvas", body: { type: "Sound" } }] }],
+    annotations: [
+      {
+        items: [
+          {
+            target: {
+              type: "SpecificResource",
+              source: { id: "https://example.org/new/canvas", type: "Canvas" },
+              selector: { type: "FragmentSelector", value: "t=4,9" },
+            },
+          },
+        ],
+      },
+    ],
   });
+});
+
+test("mixed Browser selections never paint Sound on the untimed image slide", async () => {
+  const vault = new Vault();
+  const sound = { id: "https://example.org/clip.mp3", type: "Sound" };
+  const image = { id: "https://example.org/art.jpg", type: "Image" };
+  const audioId = "https://example.org/source/audio";
+  const imageId = "https://example.org/source/image";
+  const painting = (id: string, body: unknown) => ({
+    id: `${id}/painting`,
+    type: "Annotation",
+    target: id,
+    motivation: "painting",
+    body,
+  });
+  const audio = painting(audioId, {
+    type: "SpecificResource",
+    source: sound,
+    selector: { type: "FragmentSelector", value: "t=1,4" },
+  });
+  const picture = painting(imageId, image);
+  let sequence = 0;
+  const ctx: any = {
+    vault,
+    config: {},
+    options: { initialData: {} },
+    generateId: () => `https://example.org/new/${++sequence}`,
+    embed: (resource: any) => new CreatorResource(resource, vault),
+    create: async (definition: string, data: any) => {
+      if (definition === "@exhibitions/image-slide-creator") {
+        expect(data.items.map((item: CreatorResource) => item.get().body[0].get().type)).toEqual(["Image"]);
+        return { get: () => ({ type: "Canvas" }) };
+      }
+      data.trackCanvas({
+        id: audioId,
+        type: "Canvas",
+        duration: 3,
+        items: [{ id: `${audioId}/page`, type: "AnnotationPage", items: [audio] }],
+      });
+      data.trackCanvas({ id: imageId, type: "Canvas" });
+      return [ctx.embed(audio), ctx.embed(picture)];
+    },
+  };
+  expect(await imageBrowserSlideCreator.create({ output: [] }, ctx)).toHaveLength(2);
 });
 
 test("creates a separate slide for every selected audio canvas", async () => {

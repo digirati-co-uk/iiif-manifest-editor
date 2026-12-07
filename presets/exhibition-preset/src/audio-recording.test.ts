@@ -82,6 +82,14 @@ test("replacing a selected Sound source keeps its normalized time selector", () 
       },
     ],
   } as any);
+  for (const duration of [4, 8]) {
+    expect(() => replaceAudioRecording(vault, id, "https://example.org/new.mp3", duration)).toThrow(
+      "The selected audio clip does not fit"
+    );
+    expect(vault.toPresentation3<any>({ id, type: "Canvas" }).items[0].items[0].body.id).toBe(
+      "https://example.org/old.mp3#t=5,10"
+    );
+  }
   replaceAudioRecording(vault, id, "https://example.org/new.mp3", 60);
   const output = vault.toPresentation3<any>({ id, type: "Canvas" });
   expect(vault.get({ id: `${id}/annotation`, type: "Annotation" }).body[0]).toMatchObject({
@@ -91,6 +99,42 @@ test("replacing a selected Sound source keeps its normalized time selector", () 
   });
   expect(output.duration).toBe(5);
   expect(output.items[0].items[0].body.id).toBe("https://example.org/new.mp3#t=5,10");
+});
+
+test("replacing a recording with an existing URL keeps the shared Sound metadata", () => {
+  const vault = new Vault();
+  const old = "https://example.org/old.mp3";
+  const next = "https://example.org/shared.mp3";
+  const makeSlide = (id: string, url: string, label: string) => {
+    vault.loadSync(id, {
+      id,
+      type: "Canvas",
+      duration: 10,
+      items: [
+        {
+          id: `${id}/page`,
+          type: "AnnotationPage",
+          items: [
+            {
+              id: `${id}/annotation`,
+              type: "Annotation",
+              motivation: "painting",
+              target: id,
+              body: { id: url, type: "Sound", duration: 10, label: { en: [label] } },
+            },
+          ],
+        },
+      ],
+    } as any);
+  };
+  const first = "https://example.org/first";
+  const second = "https://example.org/second";
+  makeSlide(first, old, "Old");
+  makeSlide(second, next, "Shared recording");
+  const before = vault.toPresentation3({ id: second, type: "Canvas" });
+  replaceAudioRecording(vault, first, next, 10);
+  expect(getCanvasSound(vault, vault.get({ id: first, type: "Canvas" }))?.id).toBe(next);
+  expect(vault.toPresentation3({ id: second, type: "Canvas" })).toEqual(before);
 });
 
 test("replacement clears all authored waveform links but keeps descriptive resources", () => {
@@ -116,7 +160,7 @@ test("replacement clears all authored waveform links but keeps descriptive resou
             id: id + "/a",
             type: "Annotation",
             motivation: "painting",
-            target: id,
+            target: `${id}#t=0,30`,
             body: { id: "https://example.org/old.mp3", type: "Sound", seeAlso: links, rendering: links },
           },
         ],
@@ -124,6 +168,9 @@ test("replacement clears all authored waveform links but keeps descriptive resou
     ],
   } as any);
   expect(() => replaceAudioRecording(vault, id, "https://example.org/new.mp3", 0)).toThrow("finite duration");
+  expect(() => replaceAudioRecording(vault, id, "https://example.org/new.mp3", 15)).toThrow(
+    "The selected audio clip does not fit"
+  );
   expect(vault.get({ id, type: "Canvas" }).duration).toBe(30);
   replaceAudioRecording(vault, id, "https://example.org/new.mp3", 60);
   const output = vault.toPresentation3<any>({ id, type: "Canvas" });

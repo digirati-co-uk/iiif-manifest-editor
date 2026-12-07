@@ -1,7 +1,7 @@
 import { DEFAULT_AUDIO_THEME_OPTIONS, type AudioThemeOptions } from "./theme/theme-service";
 import type { Vault } from "@iiif/helpers/vault";
 
-export const AUDIO_SLIDE_DEFAULTS = ["audio", "audio-waveform", "image-contain", "w-12", "h-8"];
+export const AUDIO_SLIDE_DEFAULTS = ["audio", "w-12", "h-8"];
 
 export function isAudioCanvas(vault: Vault, canvas: any): boolean {
   if (!canvas) return false;
@@ -25,8 +25,6 @@ export function withAudioSlideDefaults(behavior: string[] = []) {
   const next = behavior.filter((item) => item !== "multi-image" && item !== "info");
   const groups = [
     { values: ["audio"], fallback: "audio" },
-    { values: ["audio-waveform", "no-audio-waveform"], fallback: "audio-waveform" },
-    { values: ["image-cover", "image-contain", "cover", "contain"], fallback: "image-contain" },
     { values: ["w-"], fallback: "w-12" },
     { values: ["h-"], fallback: "h-8" },
   ];

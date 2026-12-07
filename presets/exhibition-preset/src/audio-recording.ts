@@ -1,7 +1,36 @@
 import { entityActions, mappingActions } from "@iiif/helpers/vault/actions";
 import type { Vault } from "@iiif/helpers/vault";
+import type { AnnotationNormalized } from "@iiif/presentation-3-normalized";
 import { audioFormat } from "./audio-slide";
 import { getCanvasSound } from "./audio-waveform-baking";
+
+function parseClipTime(value: string) {
+  if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return Number(value);
+  if (/^\d+:[0-5]\d:[0-5]\d(?:\.\d+)?$/.test(value)) {
+    const [hours = 0, minutes = 0, seconds = 0] = value.split(":").map(Number);
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+  return NaN;
+}
+
+function validateClip(selector: unknown, duration: number): boolean {
+  if (Array.isArray(selector)) return selector.map((part) => validateClip(part, duration)).some(Boolean);
+  if (selector && typeof selector === "object") {
+    if ("selector" in selector) return validateClip(selector.selector, duration);
+    if ("value" in selector) return validateClip(selector.value, duration);
+    if ("id" in selector) return validateClip(selector.id, duration);
+  }
+  if (typeof selector !== "string") return false;
+  const time = /(?:^|[#&])t=([^&]*)/.exec(selector)?.[1];
+  if (time === undefined) return false;
+  const [from, to, ...extra] = time.replace(/^npt:/, "").split(",");
+  const start = from ? parseClipTime(from) : 0;
+  const end = to ? parseClipTime(to) : duration;
+  if (extra.length || !Number.isFinite(start) || !Number.isFinite(end) || start >= end || end > duration) {
+    throw new Error("The selected audio clip does not fit within the replacement recording.");
+  }
+  return true;
+}
 
 /** Change the recording without touching its artwork or the annotation target. */
 export function replaceAudioRecording(vault: Vault, canvasId: string, url: string, duration: number) {
@@ -13,62 +42,74 @@ export function replaceAudioRecording(vault: Vault, canvasId: string, url: strin
   const sound = getCanvasSound(vault, canvas);
   if (!canvas || !sound) throw new Error("The slide has no recording to replace.");
   if (sound.id === next.href) return;
+  const existing = vault.get(next.href);
+  if (existing && existing.type !== "Sound") {
+    throw new Error("This URL already identifies a different resource in the exhibition.");
+  }
+
+  type Body =
+    | AnnotationNormalized["body"][number]
+    | {
+        type: "SpecificResource";
+        source: AnnotationNormalized["body"][number];
+        selector?: unknown;
+      };
+  const updates: { annotation: AnnotationNormalized; body: Body[] }[] = [];
+  const replacementRef = { id: next.href, type: "ContentResource" } as const;
+  let hasClip = false;
+  for (const page of canvas.items) {
+    for (const reference of vault.get(page)?.items || []) {
+      const annotation = vault.get(reference);
+      if (!annotation) continue;
+      let changed = false;
+      const body = (annotation.body as Body[]).map((value) => {
+        if (!value) return value;
+        if (value.type === "SpecificResource" && value.source?.id === sound.id) {
+          hasClip = validateClip(value.selector, duration) || hasClip;
+          changed = true;
+          return { ...value, source: replacementRef };
+        }
+        if ("id" in value && value.id === sound.id) {
+          changed = true;
+          return replacementRef;
+        }
+        return value;
+      });
+      if (changed) updates.push({ annotation, body });
+    }
+  }
+  // A selected time segment keeps its canvas timing; otherwise the canvas spans the new file.
+  const canvasDuration = hasClip && canvas.duration ? canvas.duration : duration;
+  for (const { annotation } of updates) validateClip(annotation.target, canvasDuration);
   const keepLink = (reference: any) => {
     const link = vault.get(reference) || reference;
     const profiles = Array.isArray(link?.profile) ? link.profile : [link?.profile];
     return (
       !profiles.some((profile: unknown) => typeof profile === "string" && /waveform/i.test(profile)) &&
-      !/\.dat(?:[?#]|$)|\.(?:peaks|waveform)\.json(?:[?#]|$)/i.test(link?.id || "")
+      !/(?:\.dat|(?:peaks|waveform)\.json)(?:[?#]|$)/i.test(link?.id || "")
     );
   };
-  const replacement = {
-    ...sound,
-    id: next.href,
-    format: audioFormat(next.href),
-    duration,
-    seeAlso: (sound.seeAlso || []).filter(keepLink),
-    rendering: (sound.rendering || []).filter(keepLink),
-  };
-  const hasSelector = canvas.items.some((page) =>
-    vault
-      .get(page)
-      ?.items?.some((ann) =>
-        vault
-          .get(ann)
-          ?.body?.some(
-            (body: any) => body?.type === "SpecificResource" && body.source?.id === sound.id && body.selector
-          )
-      )
-  );
   vault.batch((batch) => {
-    batch.dispatch(
-      entityActions.importEntities({ entities: { ContentResource: { [replacement.id]: replacement } } } as any)
-    );
-    batch.dispatch(mappingActions.addMapping({ id: replacement.id, type: "ContentResource" }));
-    for (const page of canvas.items.map((p) => vault.get(p)))
-      for (const ann of page.items || []) {
-        const annotation = vault.get(ann);
-        let changed = false;
-        const body = annotation.body.map((reference: any) => {
-          const value = reference?.type === "SpecificResource" ? reference : (vault.get(reference) as any);
-          if (value?.id === sound.id) {
-            changed = true;
-            return { id: replacement.id, type: "ContentResource" };
-          }
-          if (value?.type === "SpecificResource" && value.source?.id === sound.id) {
-            changed = true;
-            return { ...value, source: { id: replacement.id, type: "ContentResource" } };
-          }
-          return value;
-        });
-        if (changed) batch.modifyEntityField(annotation, "body", body as any);
-      }
-    // A selected time segment keeps its canvas timing; otherwise the canvas spans the new file.
-    batch.modifyEntityField(
-      canvas,
-      "duration",
-      hasSelector && canvas.duration ? Math.min(canvas.duration, duration) : duration
-    );
+    if (!existing) {
+      const replacement = {
+        ...sound,
+        id: next.href,
+        format: audioFormat(next.href),
+        duration,
+        service: [],
+        thumbnail: [],
+        seeAlso: (sound.seeAlso || []).filter(keepLink),
+        rendering: (sound.rendering || []).filter(keepLink),
+      };
+      batch.dispatch(
+        entityActions.importEntities({ entities: { ContentResource: { [replacement.id]: replacement } } } as any)
+      );
+      batch.dispatch(mappingActions.addMapping({ id: replacement.id, type: "ContentResource" }));
+    }
+    for (const { annotation, body } of updates) {
+      batch.modifyEntityField(annotation, "body", body as AnnotationNormalized["body"]);
+    }
+    batch.modifyEntityField(canvas, "duration", canvasDuration);
     batch.modifyEntityField(canvas, "seeAlso", (canvas.seeAlso || []).filter(keepLink));
     batch.modifyEntityField(canvas, "rendering", (canvas.rendering || []).filter(keepLink));
   });

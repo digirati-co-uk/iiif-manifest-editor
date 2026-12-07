@@ -105,11 +105,12 @@ function AudioRecording() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const pending = useRef<AbortController | null>(null);
-  useEffect(() => () => pending.current?.abort(), [canvas?.id]);
+  useEffect(() => () => pending.current?.abort(), [canvas?.id, sound?.id]);
   useEffect(() => {
     setUrl(sound?.id || "");
     setReplacing(false);
     setError("");
+    setLoading(false);
   }, [canvas?.id, sound?.id]);
   if (!canvas || !sound) return null;
   const source = describeAudioSource(sound.id);

@@ -24,6 +24,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.2.4
       version: 19.2.4
+    exhibition-viewer:
+      specifier: https://pkg.pr.new/digirati-co-uk/exhibition-viewer/exhibition-viewer@58a5ef7
+      version: 1.0.14
     iiif-browser:
       specifier: 2.4.0
       version: 2.4.0
@@ -56,6 +59,8 @@ catalogs:
       version: 4.5.2
 
 overrides:
+  exhibition-viewer>i18next: 25.7.4
+  exhibition-viewer>react-i18next: 16.5.3
   prosemirror-model: 1.25.12
   '@atlas-viewer/atlas': 3.3.6
   react-iiif-vault: 4.1.0
@@ -69,6 +74,7 @@ packageExtensionsChecksum: sha256-iuQfAFb4v+UK5Oe41b5b17X69Tg/CWtMxKwaJeJDqCg=
 patchedDependencies:
   '@mdxeditor/editor@4.0.4': 1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340
   '@vidstack/react@1.12.12': 50787fd4f61d8b043e3e3cd991306d6c93e00f9d4c1aec86cd83e1f49501173b
+  iiif-browser@2.4.0: b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3
   leaflet-draw@1.0.4: 912ff60d9b7c869c2b18e65a5511d2c815af4ada1105dd1c927a7e9c464740b2
 
 importers:
@@ -302,14 +308,14 @@ importers:
         specifier: ^2.5.1
         version: 2.5.1
       exhibition-viewer:
-        specifier: ^1.0.14
-        version: 1.0.14(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(immer@10.1.1)(react-reconciler@0.33.0(react@19.2.8))(typescript@7.0.2)
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/digirati-co-uk/exhibition-viewer/exhibition-viewer@58a5ef7(immer@10.1.1)(react-reconciler@0.33.0(react@19.2.8))(typescript@7.0.2)
       idb-keyval:
         specifier: ^6.2.1
         version: 6.2.1
       iiif-browser:
         specifier: 'catalog:'
-        version: 2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
+        version: 2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
       manifest-editor:
         specifier: workspace:*
         version: link:../../packages/manifest-editor
@@ -475,7 +481,7 @@ importers:
         version: 2.1.1
       iiif-browser:
         specifier: 'catalog:'
-        version: 2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
+        version: 2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
       mitt:
         specifier: ^3.0.1
         version: 3.0.1
@@ -660,7 +666,7 @@ importers:
         version: link:../shell
       iiif-browser:
         specifier: 'catalog:'
-        version: 2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
+        version: 2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
       react:
         specifier: 'catalog:'
         version: 19.2.8
@@ -1047,7 +1053,7 @@ importers:
         version: 4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23)
       iiif-browser:
         specifier: 'catalog:'
-        version: 2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
+        version: 2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
       react:
         specifier: 'catalog:'
         version: 19.2.8
@@ -1296,7 +1302,7 @@ importers:
         version: 3.32.0
       iiif-browser:
         specifier: 'catalog:'
-        version: 2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
+        version: 2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
       immer:
         specifier: ^10.0.4
         version: 10.1.1
@@ -1785,7 +1791,7 @@ importers:
         version: link:../../packages/shell
       iiif-browser:
         specifier: 'catalog:'
-        version: 2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
+        version: 2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8))
       react:
         specifier: 'catalog:'
         version: 19.2.8
@@ -1872,8 +1878,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/shell
       exhibition-viewer:
-        specifier: ^1.0.14
-        version: 1.0.14(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(immer@10.1.1)(react-reconciler@0.33.0(react@19.2.8))(typescript@7.0.2)
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/digirati-co-uk/exhibition-viewer/exhibition-viewer@58a5ef7(immer@10.1.1)(react-reconciler@0.33.0(react@19.2.8))(typescript@7.0.2)
       react:
         specifier: 'catalog:'
         version: 19.2.8
@@ -3078,11 +3084,6 @@ packages:
   '@iiif/builder@2.0.1':
     resolution: {integrity: sha512-9Wlxi1qn0GfvkFWxlZEuMkFGOKpZtcN/1t1zzYnOMy7OOssBNTQvao7zDZlCmtdimZ4QtQ/MMiC0z+oKI2Ax/Q==}
 
-  '@iiif/helpers@1.5.4':
-    resolution: {integrity: sha512-BwOCmQtvkxCDYziJWatt77x2c4X2rtKcv8o+aBDy1YDUbLsz6Mq+kKCkEkx/+taB47POLIp6HpKkmn/c4N/z1Q==}
-    peerDependencies:
-      '@iiif/parser': ^2.2.3
-
   '@iiif/helpers@1.6.1':
     resolution: {integrity: sha512-IqCdaUU4zITrtKlKzLfa79Sdm559fFa40CtRslPQkSMwKmurmMBmTrUACEYgXRdhUaeBaX/gb//4bxeWUzgpZQ==}
     peerDependencies:
@@ -3096,9 +3097,6 @@ packages:
 
   '@iiif/parser@2.2.14':
     resolution: {integrity: sha512-8gUsd30W/cVrYkhmNv4KY2uipgES6AuxHENhuEVRapl+tB4HmGVwevRn37u6Llm/bzh9Jey0VXZXB+IQqFW/xQ==}
-
-  '@iiif/parser@2.2.5':
-    resolution: {integrity: sha512-+170+G9EZamMPNErJ2enxPYWwRK5OEnl+dK0IbaT6bTqR6Rr9KeQxLAqYE/L0ur/A3bXcD0miM6E1cP7kigVig==}
 
   '@iiif/parser@4.0.7':
     resolution: {integrity: sha512-VbRsAsgMyai67vTl4RnatrErTczEaT+EqnZMZ0vWq72+CvTF17tzdzkx7jnePw7nikND7Z1qgG5dZuwbSYNtzA==}
@@ -8427,8 +8425,9 @@ packages:
     resolution: {integrity: sha512-VyhnebXciFV2DESc+p6B+y0LjSm0krU4OgJN44qFAhBY0TJ+1V61tYD2+wHusZ6F9n5K+vl8k0sTy7PEfV4qpg==}
     engines: {node: '>=16.17'}
 
-  exhibition-viewer@1.0.14:
-    resolution: {integrity: sha512-FX23IQAlBvpWK20XwjvSDf0oakbT0w5K50Xw/gVP/0EGrFTicD9ktYli7ld2Xv4yr7pAf+DypNUKijpqAW1NSg==}
+  exhibition-viewer@https://pkg.pr.new/digirati-co-uk/exhibition-viewer/exhibition-viewer@58a5ef7:
+    resolution: {integrity: sha512-L/X6ga7kgFIGzDPWaHdoFpqku7dmqg2rNOYf+NuJDHzj51iMcRH2oT4Qoch7fZu1M9i/QTXKz4kR/UF6Y/STRg==, tarball: https://pkg.pr.new/digirati-co-uk/exhibition-viewer/exhibition-viewer@58a5ef7}
+    version: 1.0.14
     peerDependencies:
       typescript: ^5.0.0
 
@@ -8813,8 +8812,8 @@ packages:
   humanize-ms@1.2.1:
     resolution: {integrity: sha512-Fl70vYtsAFb/C06PTS9dZBo7ihau+Tu/DNCk/OyHhea07S+aeMWpFFkUaXRa8fI+ScZbEI8dfSxwY7gxZ9SAVQ==}
 
-  i18next@25.6.2:
-    resolution: {integrity: sha512-0GawNyVUw0yvJoOEBq1VHMAsqdM23XrHkMtl2gKEjviJQSLVXsrPqsoYAxBEugW5AB96I2pZkwRxyl8WZVoWdw==}
+  i18next@25.7.4:
+    resolution: {integrity: sha512-hRkpEblXXcXSNbw8mBNq9042OEetgyB/ahc/X17uV/khPwzV+uB8RHceHh3qavyrkPJvmXFKXME2Sy1E0KjAfw==}
     peerDependencies:
       typescript: ^5
     peerDependenciesMeta:
@@ -8884,6 +8883,7 @@ packages:
   image-size@0.5.5:
     resolution: {integrity: sha512-6TDAlDPZxUFCv+fuOkIoXT/V/f3Qbq8e37p+YOiYrUv3v9cc3/6x78VdfPgFVaB9dZYeLUfKgHRebpkm/oP2VQ==}
     engines: {node: '>=0.10.0'}
+    deprecated: Please migrate to image-size@2.x
     hasBin: true
 
   immediate@3.0.6:
@@ -9824,6 +9824,10 @@ packages:
   mnemonist@0.38.3:
     resolution: {integrity: sha512-2K9QYubXx/NAjv4VLq1d1Ly8pWNC5L3BrixtdkyTegXWJIqY+zLNDhhX/A+ZwWt70tB1S8H4BE8FLYEFyNoOBw==}
 
+  mp4box@2.3.0:
+    resolution: {integrity: sha512-nnABYbdh4UguEYyV+uRwQBi1tbb8kXka2Fx9yKzmDKAeh8gkvRKYxoK1XDd8GQIjSfN4rvsXrW1CBo4yRQJZDA==}
+    engines: {node: '>=20.8.1'}
+
   mri@1.2.0:
     resolution: {integrity: sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA==}
     engines: {node: '>=4'}
@@ -10705,11 +10709,6 @@ packages:
     resolution: {integrity: sha512-gIYjtVTU4NCWZnb/LXVSWfClZXnjzX3+xxi69Tkfu4YsmYuqiOk8giLkKt/WwxWqh+U66CTh8Kqbha1uPv8/qQ==}
     engines: {node: ^20.9.0 || >=22}
 
-  react-dom@18.3.1:
-    resolution: {integrity: sha512-5m4nQKp+rZRb09LNH59GM4BxTh9251/ylbKIbpe7TpGxfJ+9kv6BLkLBXIjjspbgbnIBNqlI23tRnTWT0snUIw==}
-    peerDependencies:
-      react: ^18.3.1
-
   react-dom@19.2.8:
     resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
     peerDependencies:
@@ -10777,8 +10776,8 @@ packages:
       react-native:
         optional: true
 
-  react-i18next@16.3.3:
-    resolution: {integrity: sha512-IaY2W+ueVd/fe7H6Wj2S4bTuLNChnajFUlZFfCTrTHWzGcOrUHlVzW55oXRSl+J51U8Onn6EvIhQ+Bar9FUcjw==}
+  react-i18next@16.5.3:
+    resolution: {integrity: sha512-fo+/NNch37zqxOzlBYrWMx0uy/yInPkRfjSuy4lqKdaecR17nvCHnEUt3QyzA8XjQ2B/0iW/5BhaHR3ZmukpGw==}
     peerDependencies:
       i18next: '>= 25.6.2'
       react: '>= 16.8.0'
@@ -10969,10 +10968,6 @@ packages:
     peerDependencies:
       react: '>=16.6.0'
       react-dom: '>=16.6.0'
-
-  react@18.3.1:
-    resolution: {integrity: sha512-wS+hAgJShR0KhEvPJArfuPVN1+Hz1t0Y6n5jLrGQbkb4urgPE/0Rve+1kMB1v/oWgHgm4WIcV+i7F2pTVj+2iQ==}
-    engines: {node: '>=0.10.0'}
 
   react@19.2.8:
     resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
@@ -11190,9 +11185,6 @@ packages:
   saxes@6.0.0:
     resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
     engines: {node: '>=v12.22.7'}
-
-  scheduler@0.23.2:
-    resolution: {integrity: sha512-UOShsPwz7NrMUqhR6t0hWjFduvOzbtv7toDH1/hIrfRNIDBnnBWd0CwJTGvTpngVlmwGCdP9/Zl/tVrDqcuYzQ==}
 
   scheduler@0.27.0:
     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
@@ -12412,12 +12404,15 @@ packages:
 
   yuku-ast@0.8.4:
     resolution: {integrity: sha512-s7EWfWIQkaGmsGnyr/BU0jli9YTN5TvrKIsSmALyRD9elumDQInuhv0BrVObENKVCxr9W3Ikmnx5u02KvfuUmw==}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-codegen@0.8.4:
     resolution: {integrity: sha512-1Rw+NYcmB1xkHAWlsIpbwIv/Fr50idtEbLf7OjDA+90dny6PM4Krz7Fs0TT+w2PBdjaldZpN4ye5wR4Dhlm8vA==}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.8.4:
     resolution: {integrity: sha512-sw41wouvT5rUmLIp87hmvm5vtF+MRSI3x6yjq6xqpYmtkQj+Ht6N7xRQ8lMhLv8N7JAzughGj0Rfi0jQRSu9HQ==}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   zeptomatch@2.1.0:
     resolution: {integrity: sha512-KiGErG2J0G82LSpniV0CtIzjlJ10E04j02VOudJsPyPwNZgGnRKQy7I1R7GMyg/QswnE4l7ohSGrQbQbjXPPDA==}
@@ -12538,6 +12533,18 @@ snapshots:
       '@ast-grep/napi-win32-arm64-msvc': 0.40.5
       '@ast-grep/napi-win32-ia32-msvc': 0.40.5
       '@ast-grep/napi-win32-x64-msvc': 0.40.5
+
+  '@atlas-viewer/atlas@3.3.6(@iiif/helpers@1.6.1(@iiif/parser@2.2.14))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8)':
+    dependencies:
+      '@atlas-viewer/dna': 0.5.0
+      '@atlas-viewer/iiif-image-api': 2.2.2
+      '@iiif/helpers': 1.6.1(@iiif/parser@2.2.14)
+      '@iiif/presentation-3': 2.2.3
+      react: 19.2.8
+      react-reconciler: 0.33.0(react@19.2.8)
+      scheduler: 0.27.0
+    optionalDependencies:
+      react-dom: 19.2.8(react@19.2.8)
 
   '@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -13815,12 +13822,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@floating-ui/react-dom@2.1.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@floating-ui/dom': 1.7.3
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@floating-ui/react-dom@2.1.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@floating-ui/dom': 1.7.3
@@ -13833,14 +13834,6 @@ snapshots:
       '@floating-ui/utils': 0.2.2
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-      tabbable: 6.2.0
-
-  '@floating-ui/react@0.27.15(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@floating-ui/react-dom': 2.1.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@floating-ui/utils': 0.2.10
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
       tabbable: 6.2.0
 
   '@floating-ui/react@0.27.15(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
@@ -13889,12 +13882,12 @@ snapshots:
 
   '@gilbarbara/deep-equal@0.3.1': {}
 
-  '@headlessui/react@1.7.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@headlessui/react@1.7.18(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@tanstack/react-virtual': 3.10.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@tanstack/react-virtual': 3.10.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       client-only: 0.0.1
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
 
   '@headlessui/react@2.0.4(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -13947,18 +13940,6 @@ snapshots:
       '@iiif/presentation-3': 2.2.3
       '@iiif/presentation-3-normalized': 0.9.7
 
-  '@iiif/helpers@1.5.4(@iiif/parser@2.2.5)':
-    dependencies:
-      '@iiif/parser': 2.2.5
-      '@iiif/presentation-2': 1.0.4(@iiif/presentation-3@2.2.3)
-      '@iiif/presentation-3': 2.2.3
-      '@iiif/presentation-3-normalized': 0.9.7
-      '@types/geojson': 7946.0.13
-    optionalDependencies:
-      abs-svg-path: 0.1.1
-      parse-svg-path: 0.1.2
-      svg-arc-to-cubic-bezier: 3.2.0
-
   '@iiif/helpers@1.6.1(@iiif/parser@2.2.14)':
     dependencies:
       '@iiif/parser': 2.2.14
@@ -13985,13 +13966,6 @@ snapshots:
       svg-arc-to-cubic-bezier: 3.2.0
 
   '@iiif/parser@2.2.14':
-    dependencies:
-      '@iiif/presentation-2': 1.0.4(@iiif/presentation-3@2.2.3)
-      '@iiif/presentation-3': 2.2.3
-      '@iiif/presentation-3-normalized': 0.9.7
-      '@types/geojson': 7946.0.14
-
-  '@iiif/parser@2.2.5':
     dependencies:
       '@iiif/presentation-2': 1.0.4(@iiif/presentation-3@2.2.3)
       '@iiif/presentation-3': 2.2.3
@@ -16014,17 +15988,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/breadcrumbs@3.5.28(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/link': 3.8.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/breadcrumbs': 3.7.16(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/breadcrumbs@3.5.28(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/i18n': 3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16035,18 +15998,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/button@3.14.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/toolbar': 3.0.0-beta.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/toggle': 3.9.1(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/button@3.14.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16059,21 +16010,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/calendar@3.9.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/live-announcer': 3.4.4
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/calendar': 3.8.4(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/calendar': 3.7.4(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/calendar@3.9.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16089,22 +16025,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/checkbox@3.16.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/form': 3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/toggle': 3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/checkbox': 3.7.1(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/toggle': 3.9.1(react@18.3.1)
-      '@react-types/checkbox': 3.10.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/checkbox@3.16.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16143,24 +16063,6 @@ snapshots:
       react-dom: 19.2.8(react@19.2.8)
       use-sync-external-store: 1.6.0(react@19.2.8)
 
-  '@react-aria/color@3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/numberfield': 3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/slider': 3.8.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/spinbutton': 3.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/textfield': 3.18.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/visually-hidden': 3.8.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/color': 3.9.1(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-types/color': 3.1.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/color@3.1.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/i18n': 3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16178,27 +16080,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/combobox@3.13.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/listbox': 3.14.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/live-announcer': 3.4.4
-      '@react-aria/menu': 3.19.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/overlays': 3.29.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/textfield': 3.18.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/combobox': 3.11.1(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/combobox': 3.13.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/combobox@3.13.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16220,29 +16101,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/datepicker@3.15.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@internationalized/number': 3.6.7
-      '@internationalized/string': 3.2.10
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/form': 3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/spinbutton': 3.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/datepicker': 3.15.1(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/calendar': 3.7.4(react@18.3.1)
-      '@react-types/datepicker': 3.13.1(react@18.3.1)
-      '@react-types/dialog': 3.5.21(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/datepicker@3.15.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16267,17 +16125,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/dialog@3.5.30(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/overlays': 3.29.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/dialog': 3.5.21(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/dialog@3.5.30(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/interactions': 3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16289,16 +16136,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/disclosure@3.0.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/ssr': 3.9.10(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/disclosure': 3.0.7(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/disclosure@3.0.8(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/ssr': 3.9.10(react@19.2.8)
@@ -16308,22 +16145,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/dnd@3.11.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@internationalized/string': 3.2.10
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/live-announcer': 3.4.4
-      '@react-aria/overlays': 3.29.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/dnd': 3.7.0(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/dnd@3.11.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16352,16 +16173,6 @@ snapshots:
     transitivePeerDependencies:
       - react-dom
 
-  '@react-aria/focus@3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      clsx: 2.1.1
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/focus@3.21.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/interactions': 3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16372,16 +16183,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/form@3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/form@3.1.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/interactions': 3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16391,24 +16192,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/grid@3.14.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/live-announcer': 3.4.4
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/grid': 3.11.5(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-types/checkbox': 3.10.1(react@18.3.1)
-      '@react-types/grid': 3.3.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/grid@3.14.4(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16428,21 +16211,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/gridlist@3.14.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/grid': 3.14.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/list': 3.13.0(react@18.3.1)
-      '@react-stately/tree': 3.9.2(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/gridlist@3.14.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/focus': 3.21.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16457,19 +16225,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/i18n@3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@internationalized/message': 3.1.8
-      '@internationalized/number': 3.6.5
-      '@internationalized/string': 3.2.10
-      '@react-aria/ssr': 3.9.10(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/i18n@3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16494,16 +16249,6 @@ snapshots:
     transitivePeerDependencies:
       - react-dom
 
-  '@react-aria/interactions@3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/ssr': 3.9.10(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/flags': 3.1.2
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/interactions@3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/ssr': 3.9.10(react@19.2.8)
@@ -16514,14 +16259,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/label@3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/label@3.7.21(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/utils': 3.30.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16529,15 +16266,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/landmark@3.0.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-      use-sync-external-store: 1.6.0(react@18.3.1)
 
   '@react-aria/landmark@3.0.6(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16548,16 +16276,6 @@ snapshots:
       react-dom: 19.2.8(react@19.2.8)
       use-sync-external-store: 1.6.0(react@19.2.8)
 
-  '@react-aria/link@3.8.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/link': 3.6.4(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/link@3.8.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/interactions': 3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16567,20 +16285,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/listbox@3.14.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/list': 3.13.0(react@18.3.1)
-      '@react-types/listbox': 3.7.3(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/listbox@3.14.8(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16599,25 +16303,6 @@ snapshots:
   '@react-aria/live-announcer@3.4.4':
     dependencies:
       '@swc/helpers': 0.5.18
-
-  '@react-aria/menu@3.19.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/overlays': 3.29.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/menu': 3.9.7(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-stately/tree': 3.9.2(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/menu': 3.10.4(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/menu@3.19.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16638,15 +16323,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/meter@3.4.26(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/progress': 3.4.26(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/meter': 3.4.12(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/meter@3.4.26(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/progress': 3.4.26(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16655,22 +16331,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/numberfield@3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/spinbutton': 3.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/textfield': 3.18.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/numberfield': 3.10.1(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/numberfield': 3.8.14(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/numberfield@3.12.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16688,22 +16348,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/overlays@3.29.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/ssr': 3.9.10(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/visually-hidden': 3.8.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/overlays': 3.6.19(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/overlays': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/overlays@3.29.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/focus': 3.21.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16720,17 +16364,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/progress@3.4.26(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/progress': 3.5.15(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/progress@3.4.26(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/i18n': 3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16741,21 +16374,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/radio@3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/form': 3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/radio': 3.11.1(react@18.3.1)
-      '@react-types/radio': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/radio@3.12.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16772,19 +16390,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/searchfield@3.8.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/textfield': 3.18.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/searchfield': 3.5.15(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/searchfield': 3.6.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/searchfield@3.8.8(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/i18n': 3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16797,25 +16402,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/select@3.16.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/form': 3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/listbox': 3.14.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/menu': 3.19.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/visually-hidden': 3.8.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/select': 3.7.1(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/select': 3.10.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/select@3.16.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16836,18 +16422,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/selection@3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/selection@3.25.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/focus': 3.21.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16860,14 +16434,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/separator@3.4.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/separator@3.4.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/utils': 3.30.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16875,19 +16441,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/slider@3.8.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/slider': 3.7.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/slider': 3.8.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/slider@3.8.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16902,17 +16455,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/spinbutton@3.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/live-announcer': 3.4.4
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/spinbutton@3.6.18(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/i18n': 3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16924,11 +16466,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/ssr@3.9.10(react@18.3.1)':
-    dependencies:
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-aria/ssr@3.9.10(react@19.2.8)':
     dependencies:
       '@swc/helpers': 0.5.18
@@ -16939,16 +16476,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-aria/switch@3.7.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/toggle': 3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/toggle': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/switch': 3.5.14(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/switch@3.7.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/toggle': 3.12.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -16958,26 +16485,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/table@3.17.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/grid': 3.14.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/live-announcer': 3.4.4
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/visually-hidden': 3.8.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/flags': 3.1.2
-      '@react-stately/table': 3.15.0(react@18.3.1)
-      '@react-types/checkbox': 3.10.1(react@18.3.1)
-      '@react-types/grid': 3.3.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/table': 3.13.3(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/table@3.17.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -16999,19 +16506,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/tabs@3.10.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/tabs': 3.8.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/tabs': 3.3.18(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/tabs@3.10.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/focus': 3.21.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -17024,21 +16518,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/tag@3.7.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/gridlist': 3.14.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/list': 3.13.0(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/tag@3.7.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -17055,20 +16534,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/textfield@3.18.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/form': 3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/textfield': 3.12.5(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/textfield@3.18.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/form': 3.1.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -17083,19 +16548,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/toast@3.0.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/landmark': 3.0.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/toast': 3.1.2(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/shared': 3.32.0(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/toast@3.0.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/i18n': 3.12.12(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -17109,17 +16561,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/toggle@3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/toggle': 3.9.1(react@18.3.1)
-      '@react-types/checkbox': 3.10.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/toggle@3.12.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/interactions': 3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -17131,16 +16572,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/toolbar@3.0.0-beta.20(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/toolbar@3.0.0-beta.20(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/focus': 3.21.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -17150,17 +16581,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/tooltip@3.8.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/tooltip': 3.5.7(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/tooltip': 3.4.20(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/tooltip@3.8.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -17172,19 +16592,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  '@react-aria/tree@3.1.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/gridlist': 3.14.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-stately/tree': 3.9.2(react@18.3.1)
-      '@react-types/button': 3.14.0(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@react-aria/tree@3.1.3(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -17208,17 +16615,6 @@ snapshots:
       clsx: 2.1.1
       react: 19.2.8
 
-  '@react-aria/utils@3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/ssr': 3.9.10(react@18.3.1)
-      '@react-stately/flags': 3.1.2
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      clsx: 2.1.1
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/utils@3.30.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/ssr': 3.9.10(react@19.2.8)
@@ -17241,15 +16637,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-aria/visually-hidden@3.8.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   '@react-aria/visually-hidden@3.8.27(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@react-aria/interactions': 3.25.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -17271,15 +16658,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/calendar@3.8.4(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/calendar': 3.7.4(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/calendar@3.8.4(react@19.2.8)':
     dependencies:
       '@internationalized/date': 3.12.3
@@ -17288,15 +16666,6 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/checkbox@3.7.1(react@18.3.1)':
-    dependencies:
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/checkbox': 3.10.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/checkbox@3.7.1(react@19.2.8)':
     dependencies:
@@ -17307,30 +16676,11 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/collections@3.12.7(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/collections@3.12.7(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/color@3.9.1(react@18.3.1)':
-    dependencies:
-      '@internationalized/number': 3.6.7
-      '@internationalized/string': 3.2.10
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/numberfield': 3.10.1(react@18.3.1)
-      '@react-stately/slider': 3.7.1(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/color': 3.1.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/color@3.9.1(react@19.2.8)':
     dependencies:
@@ -17345,19 +16695,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/combobox@3.11.1(react@18.3.1)':
-    dependencies:
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/list': 3.13.0(react@18.3.1)
-      '@react-stately/overlays': 3.6.19(react@18.3.1)
-      '@react-stately/select': 3.7.1(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/combobox': 3.13.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/combobox@3.11.1(react@19.2.8)':
     dependencies:
       '@react-stately/collections': 3.12.7(react@19.2.8)
@@ -17371,18 +16708,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/datepicker@3.15.1(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@internationalized/string': 3.2.10
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/overlays': 3.6.19(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/datepicker': 3.13.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/datepicker@3.15.1(react@19.2.8)':
     dependencies:
       '@internationalized/date': 3.12.3
@@ -17395,26 +16720,12 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/disclosure@3.0.7(react@18.3.1)':
-    dependencies:
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/disclosure@3.0.7(react@19.2.8)':
     dependencies:
       '@react-stately/utils': 3.10.8(react@19.2.8)
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/dnd@3.7.0(react@18.3.1)':
-    dependencies:
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/dnd@3.7.0(react@19.2.8)':
     dependencies:
@@ -17427,26 +16738,11 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.18
 
-  '@react-stately/form@3.2.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/form@3.2.1(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/grid@3.11.5(react@18.3.1)':
-    dependencies:
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-types/grid': 3.3.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/grid@3.11.5(react@19.2.8)':
     dependencies:
@@ -17469,15 +16765,6 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@react-stately/list@3.13.0(react@18.3.1)':
-    dependencies:
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/list@3.13.0(react@19.2.8)':
     dependencies:
       '@react-stately/collections': 3.12.7(react@19.2.8)
@@ -17487,14 +16774,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/menu@3.9.7(react@18.3.1)':
-    dependencies:
-      '@react-stately/overlays': 3.6.19(react@18.3.1)
-      '@react-types/menu': 3.10.4(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/menu@3.9.7(react@19.2.8)':
     dependencies:
       '@react-stately/overlays': 3.6.19(react@19.2.8)
@@ -17502,15 +16781,6 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/numberfield@3.10.1(react@18.3.1)':
-    dependencies:
-      '@internationalized/number': 3.6.7
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/numberfield': 3.8.14(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/numberfield@3.10.1(react@19.2.8)':
     dependencies:
@@ -17521,28 +16791,12 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/overlays@3.6.19(react@18.3.1)':
-    dependencies:
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/overlays': 3.9.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/overlays@3.6.19(react@19.2.8)':
     dependencies:
       '@react-stately/utils': 3.10.8(react@19.2.8)
       '@react-types/overlays': 3.9.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/radio@3.11.1(react@18.3.1)':
-    dependencies:
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/radio': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/radio@3.11.1(react@19.2.8)':
     dependencies:
@@ -17553,29 +16807,12 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/searchfield@3.5.15(react@18.3.1)':
-    dependencies:
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/searchfield': 3.6.5(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/searchfield@3.5.15(react@19.2.8)':
     dependencies:
       '@react-stately/utils': 3.10.8(react@19.2.8)
       '@react-types/searchfield': 3.6.5(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/select@3.7.1(react@18.3.1)':
-    dependencies:
-      '@react-stately/form': 3.2.1(react@18.3.1)
-      '@react-stately/list': 3.13.0(react@18.3.1)
-      '@react-stately/overlays': 3.6.19(react@18.3.1)
-      '@react-types/select': 3.10.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/select@3.7.1(react@19.2.8)':
     dependencies:
@@ -17587,14 +16824,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/selection@3.20.5(react@18.3.1)':
-    dependencies:
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/selection@3.20.5(react@19.2.8)':
     dependencies:
       '@react-stately/collections': 3.12.7(react@19.2.8)
@@ -17603,14 +16832,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/slider@3.7.1(react@18.3.1)':
-    dependencies:
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/slider': 3.8.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/slider@3.7.1(react@19.2.8)':
     dependencies:
       '@react-stately/utils': 3.10.8(react@19.2.8)
@@ -17618,19 +16839,6 @@ snapshots:
       '@react-types/slider': 3.8.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/table@3.15.0(react@18.3.1)':
-    dependencies:
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/flags': 3.1.2
-      '@react-stately/grid': 3.11.5(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/grid': 3.3.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/table': 3.13.3(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/table@3.15.0(react@19.2.8)':
     dependencies:
@@ -17645,14 +16853,6 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/tabs@3.8.5(react@18.3.1)':
-    dependencies:
-      '@react-stately/list': 3.13.0(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/tabs': 3.3.18(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/tabs@3.8.5(react@19.2.8)':
     dependencies:
       '@react-stately/list': 3.13.0(react@19.2.8)
@@ -17661,25 +16861,11 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/toast@3.1.2(react@18.3.1)':
-    dependencies:
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-      use-sync-external-store: 1.6.0(react@18.3.1)
-
   '@react-stately/toast@3.1.2(react@19.2.8)':
     dependencies:
       '@swc/helpers': 0.5.18
       react: 19.2.8
       use-sync-external-store: 1.6.0(react@19.2.8)
-
-  '@react-stately/toggle@3.9.1(react@18.3.1)':
-    dependencies:
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/checkbox': 3.10.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/toggle@3.9.1(react@19.2.8)':
     dependencies:
@@ -17689,28 +16875,12 @@ snapshots:
       '@swc/helpers': 0.5.18
       react: 19.2.8
 
-  '@react-stately/tooltip@3.5.7(react@18.3.1)':
-    dependencies:
-      '@react-stately/overlays': 3.6.19(react@18.3.1)
-      '@react-types/tooltip': 3.4.20(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
-
   '@react-stately/tooltip@3.5.7(react@19.2.8)':
     dependencies:
       '@react-stately/overlays': 3.6.19(react@19.2.8)
       '@react-types/tooltip': 3.4.20(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/tree@3.9.2(react@18.3.1)':
-    dependencies:
-      '@react-stately/collections': 3.12.7(react@18.3.1)
-      '@react-stately/selection': 3.20.5(react@18.3.1)
-      '@react-stately/utils': 3.10.8(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/tree@3.9.2(react@19.2.8)':
     dependencies:
@@ -17720,11 +16890,6 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@swc/helpers': 0.5.18
       react: 19.2.8
-
-  '@react-stately/utils@3.10.8(react@18.3.1)':
-    dependencies:
-      '@swc/helpers': 0.5.18
-      react: 18.3.1
 
   '@react-stately/utils@3.10.8(react@19.2.8)':
     dependencies:
@@ -17746,33 +16911,16 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/breadcrumbs@3.7.16(react@18.3.1)':
-    dependencies:
-      '@react-types/link': 3.6.4(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/breadcrumbs@3.7.16(react@19.2.8)':
     dependencies:
       '@react-types/link': 3.6.4(react@19.2.8)
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/button@3.14.0(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/button@3.14.0(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/calendar@3.7.4(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/calendar@3.7.4(react@19.2.8)':
     dependencies:
@@ -17780,21 +16928,10 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/checkbox@3.10.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/checkbox@3.10.1(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/color@3.1.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/slider': 3.8.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/color@3.1.1(react@19.2.8)':
     dependencies:
@@ -17802,23 +16939,10 @@ snapshots:
       '@react-types/slider': 3.8.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/combobox@3.13.8(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/combobox@3.13.8(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/datepicker@3.13.1(react@18.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@react-types/calendar': 3.7.4(react@18.3.1)
-      '@react-types/overlays': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/datepicker@3.13.1(react@19.2.8)':
     dependencies:
@@ -17827,12 +16951,6 @@ snapshots:
       '@react-types/overlays': 3.9.1(react@19.2.8)
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/dialog@3.5.21(react@18.3.1)':
-    dependencies:
-      '@react-types/overlays': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/dialog@3.5.21(react@19.2.8)':
     dependencies:
@@ -17845,41 +16963,20 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/grid@3.3.5(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/grid@3.3.5(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/link@3.6.4(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/link@3.6.4(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/listbox@3.7.3(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/listbox@3.7.3(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/menu@3.10.4(react@18.3.1)':
-    dependencies:
-      '@react-types/overlays': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/menu@3.10.4(react@19.2.8)':
     dependencies:
@@ -17887,72 +16984,36 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/meter@3.4.12(react@18.3.1)':
-    dependencies:
-      '@react-types/progress': 3.5.15(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/meter@3.4.12(react@19.2.8)':
     dependencies:
       '@react-types/progress': 3.5.15(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/numberfield@3.8.14(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/numberfield@3.8.14(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/overlays@3.9.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/overlays@3.9.1(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/progress@3.5.15(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/progress@3.5.15(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/radio@3.9.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/radio@3.9.1(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/searchfield@3.6.5(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      '@react-types/textfield': 3.12.5(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/searchfield@3.6.5(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       '@react-types/textfield': 3.12.5(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/select@3.10.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/select@3.10.1(react@19.2.8)':
     dependencies:
@@ -17963,47 +17024,23 @@ snapshots:
     dependencies:
       react: 19.2.8
 
-  '@react-types/shared@3.32.0(react@18.3.1)':
-    dependencies:
-      react: 18.3.1
-
   '@react-types/shared@3.32.0(react@19.2.8)':
     dependencies:
       react: 19.2.8
 
-  '@react-types/shared@3.36.1(react@18.3.1)':
-    dependencies:
-      react: 18.3.1
-
   '@react-types/shared@3.36.1(react@19.2.8)':
     dependencies:
       react: 19.2.8
-
-  '@react-types/slider@3.8.1(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/slider@3.8.1(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/switch@3.5.14(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/switch@3.5.14(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/table@3.13.3(react@18.3.1)':
-    dependencies:
-      '@react-types/grid': 3.3.5(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/table@3.13.3(react@19.2.8)':
     dependencies:
@@ -18011,31 +17048,15 @@ snapshots:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/tabs@3.3.18(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/tabs@3.3.18(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
 
-  '@react-types/textfield@3.12.5(react@18.3.1)':
-    dependencies:
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-
   '@react-types/textfield@3.12.5(react@19.2.8)':
     dependencies:
       '@react-types/shared': 3.36.1(react@19.2.8)
       react: 19.2.8
-
-  '@react-types/tooltip@3.4.20(react@18.3.1)':
-    dependencies:
-      '@react-types/overlays': 3.9.1(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
 
   '@react-types/tooltip@3.4.20(react@19.2.8)':
     dependencies:
@@ -18632,12 +17653,6 @@ snapshots:
     dependencies:
       '@tanstack/query-core': 5.66.0
       react: 19.2.8
-
-  '@tanstack/react-virtual@3.10.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@tanstack/virtual-core': 3.10.7
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
 
   '@tanstack/react-virtual@3.10.7(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
@@ -19372,19 +18387,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@uidotdev/usehooks@2.4.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+  '@uidotdev/usehooks@2.4.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
+      react: 19.2.8
+      react-dom: 19.2.8(react@19.2.8)
 
   '@ungap/structured-clone@1.2.0': {}
 
-  '@vidstack/react@1.12.12(patch_hash=50787fd4f61d8b043e3e3cd991306d6c93e00f9d4c1aec86cd83e1f49501173b)(@types/react@18.3.31)(react@18.3.1)':
+  '@vidstack/react@1.12.12(patch_hash=50787fd4f61d8b043e3e3cd991306d6c93e00f9d4c1aec86cd83e1f49501173b)(@types/react@18.3.31)(react@19.2.8)':
     dependencies:
       '@floating-ui/dom': 1.6.13
       '@types/react': 18.3.31
       media-captions: 1.0.4
-      react: 18.3.1
+      react: 19.2.8
 
   '@vidstack/react@1.12.12(patch_hash=50787fd4f61d8b043e3e3cd991306d6c93e00f9d4c1aec86cd83e1f49501173b)(@types/react@19.2.18)(react@19.2.8)':
     dependencies:
@@ -20376,11 +19391,11 @@ snapshots:
 
   electron-to-chromium@1.5.402: {}
 
-  embla-carousel-react@8.6.0(react@18.3.1):
+  embla-carousel-react@8.6.0(react@19.2.8):
     dependencies:
       embla-carousel: 8.6.0
       embla-carousel-reactive-utils: 8.6.0(embla-carousel@8.6.0)
-      react: 18.3.1
+      react: 19.2.8
 
   embla-carousel-reactive-utils@8.6.0(embla-carousel@8.6.0):
     dependencies:
@@ -20584,34 +19599,35 @@ snapshots:
       signal-exit: 4.1.0
       strip-final-newline: 3.0.0
 
-  exhibition-viewer@1.0.14(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(immer@10.1.1)(react-reconciler@0.33.0(react@19.2.8))(typescript@7.0.2):
+  exhibition-viewer@https://pkg.pr.new/digirati-co-uk/exhibition-viewer/exhibition-viewer@58a5ef7(immer@10.1.1)(react-reconciler@0.33.0(react@19.2.8))(typescript@7.0.2):
     dependencies:
-      '@headlessui/react': 1.7.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@iiif/helpers': 1.5.4(@iiif/parser@2.2.5)
-      '@iiif/parser': 2.2.5
+      '@atlas-viewer/atlas': 3.3.6(@iiif/helpers@1.6.1(@iiif/parser@2.2.14))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8)
+      '@headlessui/react': 1.7.18(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@iiif/helpers': 1.6.1(@iiif/parser@2.2.14)
+      '@iiif/parser': 2.2.14
       '@iiif/presentation-3': 2.2.3
       '@iiif/presentation-3-normalized': 0.9.7
       '@types/react': 18.3.31
-      '@uidotdev/usehooks': 2.4.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@vidstack/react': 1.12.12(patch_hash=50787fd4f61d8b043e3e3cd991306d6c93e00f9d4c1aec86cd83e1f49501173b)(@types/react@18.3.31)(react@18.3.1)
-      embla-carousel-react: 8.6.0(react@18.3.1)
-      i18next: 25.6.2(typescript@7.0.2)
+      '@uidotdev/usehooks': 2.4.1(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@vidstack/react': 1.12.12(patch_hash=50787fd4f61d8b043e3e3cd991306d6c93e00f9d4c1aec86cd83e1f49501173b)(@types/react@18.3.31)(react@19.2.8)
+      embla-carousel-react: 8.6.0(react@19.2.8)
+      i18next: 25.7.4(typescript@7.0.2)
       mitt: 3.0.1
-      react: 18.3.1
-      react-aria: 3.43.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react-dom: 18.3.1(react@18.3.1)
-      react-i18next: 16.3.3(i18next@25.6.2(typescript@7.0.2))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.0.2)
-      react-iiif-vault: 4.1.0(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(@types/react@18.3.31)(immer@10.1.1)(react-dom@18.3.1(react@18.3.1))(react-reconciler@0.33.0(react@19.2.8))(react@18.3.1)
-      react-lazy-load-image-component: 1.6.3(react@18.3.1)
+      mp4box: 2.3.0
+      react: 19.2.8
+      react-aria: 3.43.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react-dom: 19.2.8(react@19.2.8)
+      react-i18next: 16.5.3(i18next@25.7.4(typescript@7.0.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2)
+      react-iiif-vault: 4.1.0(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(@types/react@18.3.31)(immer@10.1.1)(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8)
+      react-lazy-load-image-component: 1.6.3(react@19.2.8)
       reveal.js: 5.2.1
       tailwind-merge: 2.3.0
       tiny-invariant: 1.3.3
       typescript: 7.0.2
-      use-sync-external-store: 1.4.0(react@18.3.1)
-      usehooks-ts: 3.1.1(react@18.3.1)
-      zustand: 4.5.7(@types/react@18.3.31)(immer@10.1.1)(react@18.3.1)
+      use-sync-external-store: 1.4.0(react@19.2.8)
+      usehooks-ts: 3.1.1(react@19.2.8)
+      zustand: 4.5.7(@types/react@18.3.31)(immer@10.1.1)(react@19.2.8)
     transitivePeerDependencies:
-      - '@atlas-viewer/atlas'
       - '@react-three/drei'
       - '@react-three/fiber'
       - immer
@@ -21163,9 +20179,9 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
-  i18next@25.6.2(typescript@7.0.2):
+  i18next@25.7.4(typescript@7.0.2):
     dependencies:
-      '@babel/runtime': 7.28.3
+      '@babel/runtime': 7.29.10
     optionalDependencies:
       typescript: 7.0.2
 
@@ -21198,7 +20214,7 @@ snapshots:
 
   ignore@5.3.1: {}
 
-  iiif-browser@2.4.0(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8)):
+  iiif-browser@2.4.0(patch_hash=b65e206042ce1c79da6f0448fa74e302b1b875df81fb66c8f2d70b8521748ec3)(@mdxeditor/editor@4.0.4(patch_hash=1066ca9bee4d7fa080414ccbcd014ed49faf94cfc91308172c089eb352fce340)(@codemirror/language@6.10.8)(@lezer/highlight@1.2.1)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)(yjs@13.6.23))(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/extension-list@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@tiptap/react@3.32.0(@floating-ui/dom@1.7.3)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@tiptap/starter-kit@3.32.0)(@types/react@19.2.18)(immer@10.1.1)(lexical@0.35.0)(react-reconciler@0.33.0(react@19.2.8)):
     dependencies:
       '@atlas-viewer/atlas': 3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8)
       '@iiif/helpers': 4.0.5(@iiif/parser@4.0.7)
@@ -22438,6 +21454,8 @@ snapshots:
     dependencies:
       obliterator: 1.6.1
 
+  mp4box@2.3.0: {}
+
   mri@1.2.0: {}
 
   ms@2.1.3: {}
@@ -23490,53 +22508,6 @@ snapshots:
       react-stately: 3.49.0(react@19.2.8)
       use-sync-external-store: 1.6.0(react@19.2.8)
 
-  react-aria@3.43.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
-    dependencies:
-      '@internationalized/string': 3.2.10
-      '@react-aria/breadcrumbs': 3.5.28(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/button': 3.14.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/calendar': 3.9.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/checkbox': 3.16.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/color': 3.1.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/combobox': 3.13.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/datepicker': 3.15.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/dialog': 3.5.30(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/disclosure': 3.0.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/dnd': 3.11.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/focus': 3.21.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/gridlist': 3.14.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/i18n': 3.12.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/interactions': 3.25.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/label': 3.7.21(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/landmark': 3.0.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/link': 3.8.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/listbox': 3.14.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/menu': 3.19.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/meter': 3.4.26(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/numberfield': 3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/overlays': 3.29.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/progress': 3.4.26(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/radio': 3.12.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/searchfield': 3.8.8(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/select': 3.16.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/selection': 3.25.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/separator': 3.4.12(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/slider': 3.8.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/ssr': 3.9.10(react@18.3.1)
-      '@react-aria/switch': 3.7.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/table': 3.17.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/tabs': 3.10.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/tag': 3.7.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/textfield': 3.18.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/toast': 3.0.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/tooltip': 3.8.7(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/tree': 3.1.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/utils': 3.30.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-aria/visually-hidden': 3.8.27(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@react-types/shared': 3.36.1(react@18.3.1)
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-
   react-aria@3.43.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@internationalized/string': 3.2.10
@@ -23735,12 +22706,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-dom@18.3.1(react@18.3.1):
-    dependencies:
-      loose-envify: 1.4.0
-      react: 18.3.1
-      scheduler: 0.23.2
-
   react-dom@19.2.8(react@19.2.8):
     dependencies:
       react: 19.2.8
@@ -23750,11 +22715,6 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.29.10
       react: 19.2.8
-
-  react-error-boundary@4.0.13(react@18.3.1):
-    dependencies:
-      '@babel/runtime': 7.24.6
-      react: 18.3.1
 
   react-error-boundary@4.0.13(react@19.2.8):
     dependencies:
@@ -23805,15 +22765,15 @@ snapshots:
     optionalDependencies:
       react-dom: 19.2.8(react@19.2.8)
 
-  react-i18next@16.3.3(i18next@25.6.2(typescript@7.0.2))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(typescript@7.0.2):
+  react-i18next@16.5.3(i18next@25.7.4(typescript@7.0.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2):
     dependencies:
-      '@babel/runtime': 7.28.3
+      '@babel/runtime': 7.29.10
       html-parse-stringify: 3.0.1
-      i18next: 25.6.2(typescript@7.0.2)
-      react: 18.3.1
-      use-sync-external-store: 1.6.0(react@18.3.1)
+      i18next: 25.7.4(typescript@7.0.2)
+      react: 19.2.8
+      use-sync-external-store: 1.6.0(react@19.2.8)
     optionalDependencies:
-      react-dom: 18.3.1(react@18.3.1)
+      react-dom: 19.2.8(react@19.2.8)
       typescript: 7.0.2
 
   react-i18next@17.1.9(i18next@26.5.11(typescript@7.0.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@7.0.2):
@@ -23827,21 +22787,21 @@ snapshots:
       react-dom: 19.2.8(react@19.2.8)
       typescript: 7.0.2
 
-  react-iiif-vault@4.1.0(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(@types/react@18.3.31)(immer@10.1.1)(react-dom@18.3.1(react@18.3.1))(react-reconciler@0.33.0(react@19.2.8))(react@18.3.1):
+  react-iiif-vault@4.1.0(@atlas-viewer/atlas@3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8))(@types/react@18.3.31)(immer@10.1.1)(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8):
     dependencies:
       '@atlas-viewer/atlas': 3.3.6(@iiif/helpers@4.0.5(@iiif/parser@4.0.7))(react-dom@19.2.8(react@19.2.8))(react-reconciler@0.33.0(react@19.2.8))(react@19.2.8)
-      '@floating-ui/react': 0.27.15(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@floating-ui/react': 0.27.15(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@iiif/helpers': 4.0.5(@iiif/parser@4.0.7)
       '@iiif/parser': 4.0.7
       mitt: 3.0.1
       polygon-editor: 1.0.0
-      react: 18.3.1
-      react-error-boundary: 4.0.13(react@18.3.1)
-      react-lazy-load-image-component: 1.6.3(react@18.3.1)
+      react: 19.2.8
+      react-error-boundary: 4.0.13(react@19.2.8)
+      react-lazy-load-image-component: 1.6.3(react@19.2.8)
       tiny-invariant: 1.3.3
-      zustand: 4.5.7(@types/react@18.3.31)(immer@10.1.1)(react@18.3.1)
+      zustand: 4.5.7(@types/react@18.3.31)(immer@10.1.1)(react@19.2.8)
     optionalDependencies:
-      react-dom: 18.3.1(react@18.3.1)
+      react-dom: 19.2.8(react@19.2.8)
       react-reconciler: 0.33.0(react@19.2.8)
     transitivePeerDependencies:
       - '@types/react'
@@ -23900,12 +22860,6 @@ snapshots:
       lodash.throttle: 4.1.1
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  react-lazy-load-image-component@1.6.3(react@18.3.1):
-    dependencies:
-      lodash.debounce: 4.0.8
-      lodash.throttle: 4.1.1
-      react: 18.3.1
 
   react-lazy-load-image-component@1.6.3(react@19.2.8):
     dependencies:
@@ -24039,10 +22993,6 @@ snapshots:
       prop-types: 15.8.1
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
-
-  react@18.3.1:
-    dependencies:
-      loose-envify: 1.4.0
 
   react@19.2.8: {}
 
@@ -24367,10 +23317,6 @@ snapshots:
   saxes@6.0.0:
     dependencies:
       xmlchars: 2.2.0
-
-  scheduler@0.23.2:
-    dependencies:
-      loose-envify: 1.4.0
 
   scheduler@0.27.0: {}
 
@@ -25369,22 +24315,18 @@ snapshots:
     dependencies:
       react: 19.2.8
 
-  use-sync-external-store@1.4.0(react@18.3.1):
+  use-sync-external-store@1.4.0(react@19.2.8):
     dependencies:
-      react: 18.3.1
-
-  use-sync-external-store@1.6.0(react@18.3.1):
-    dependencies:
-      react: 18.3.1
+      react: 19.2.8
 
   use-sync-external-store@1.6.0(react@19.2.8):
     dependencies:
       react: 19.2.8
 
-  usehooks-ts@3.1.1(react@18.3.1):
+  usehooks-ts@3.1.1(react@19.2.8):
     dependencies:
       lodash.debounce: 4.0.8
-      react: 18.3.1
+      react: 19.2.8
 
   util-deprecate@1.0.2: {}
 
@@ -25775,13 +24717,13 @@ snapshots:
       immer: 10.1.1
       react: 19.2.8
 
-  zustand@4.5.7(@types/react@18.3.31)(immer@10.1.1)(react@18.3.1):
+  zustand@4.5.7(@types/react@18.3.31)(immer@10.1.1)(react@19.2.8):
     dependencies:
-      use-sync-external-store: 1.6.0(react@18.3.1)
+      use-sync-external-store: 1.6.0(react@19.2.8)
     optionalDependencies:
       '@types/react': 18.3.31
       immer: 10.1.1
-      react: 18.3.1
+      react: 19.2.8
 
   zustand@4.5.7(@types/react@19.2.18)(immer@10.1.1)(react@19.2.8):
     dependencies:

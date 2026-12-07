@@ -1007,7 +1007,7 @@ function createTourStepAnnotation(vault: any, canvas: any, annotationPageId: str
             [annotationId]: {
               id: annotationId,
               type: "Annotation",
-              motivation: "tagging",
+              motivation: ["tagging"],
               body: [{ id: bodyId, type: "ContentResource" }],
               target,
             },

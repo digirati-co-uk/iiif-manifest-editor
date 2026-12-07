@@ -4,7 +4,12 @@ import { accompanyingImageCanvas, audioFormat, isAudioCanvas, withAudioSlideDefa
 
 describe("audio slide defaults", () => {
   test("sets audio defaults without autoplay or image layout markers", () => {
-    expect(withAudioSlideDefaults()).toEqual(["audio", "audio-waveform", "image-contain", "w-12", "h-8"]);
+    const behavior = withAudioSlideDefaults();
+    expect(behavior).toEqual(["audio", "w-12", "h-8"]);
+    expect(resolveAudioSlideControls(behavior, { showWaveform: false, imageFit: "cover" })).toMatchObject({
+      showWaveform: false,
+      imageFit: "cover",
+    });
   });
   test("preserves explicit choices and extension behaviors", () => {
     expect(withAudioSlideDefaults(["no-audio-waveform", "image-cover", "w-6", "h-3", "left", "custom"])).toEqual([

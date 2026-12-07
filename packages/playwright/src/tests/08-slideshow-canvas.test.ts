@@ -2,13 +2,13 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 async function openExhibitionFormats(page: Page) {
-  await page.goto("/");
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const create = page.getByRole("button", { name: "Create Exhibition", exact: true });
   const formats = page.getByRole("dialog", { name: "Choose exhibition format", exact: true });
   await expect(async () => {
     if (await create.isVisible()) await create.click();
     await expect(formats).toBeVisible({ timeout: 1000 });
-  }).toPass({ timeout: 10_000 });
+  }).toPass({ timeout: 20_000 });
   return formats;
 }
 

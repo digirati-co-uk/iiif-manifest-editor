@@ -1,4 +1,4 @@
-import type { Canvas } from "@iiif/presentation-3";
+import type { AnnotationPage, Canvas } from "@iiif/presentation-3";
 import { withAudioSlideDefaults } from "../audio-slide";
 import {
   type CreatorFunctionContext,
@@ -112,12 +112,37 @@ async function createBrowser(data: IIIFBrowserCreatorPayload, ctx: CreatorFuncti
   if (audioSelections.length) {
     const audioSlides = audioSelections.map(({ canvas: source, metadata }, selectionIndex) => {
       const id = selectionIndex === 0 ? canvasId : ctx.generateId("canvas");
-      const retarget = (target: any) =>
-        typeof target === "string"
-          ? target.replace(source.id, id)
-          : target?.type === "SpecificResource"
-            ? { ...target, source: { id, type: "Canvas" } }
-            : { id, type: "Canvas" };
+      const retarget = (target: any): any => {
+        if (Array.isArray(target)) return target.map(retarget);
+        if (typeof target === "string") {
+          if (target === source.id) return id;
+          if (target.startsWith(`${source.id}#`)) {
+            return {
+              type: "SpecificResource",
+              source: { id, type: "Canvas" },
+              selector: { type: "FragmentSelector", value: target.slice(source.id.length + 1) },
+            };
+          }
+          return target;
+        }
+        if (target?.type === "SpecificResource") return { ...target, source: retarget(target.source) };
+        return target?.id === source.id ? { ...target, id } : target;
+      };
+      const importPages = (pages: AnnotationPage[], property: "page" | "annotations") =>
+        pages.map((page, pageIndex) => {
+          // A reference to an external annotation page still needs its original fetch URL.
+          if (property === "annotations" && !page.items) return page;
+          const pageId = `${id}/${property}/${pageIndex}`;
+          return {
+            ...page,
+            id: pageId,
+            items: (page.items || []).map((item, index) => ({
+              ...item,
+              id: `${pageId}/annotation/${index}`,
+              target: retarget(item.target),
+            })),
+          };
+        });
       return ctx.embed({
         ...source,
         id,
@@ -135,25 +160,19 @@ async function createBrowser(data: IIIFBrowserCreatorPayload, ctx: CreatorFuncti
         ],
         requiredStatement: source.requiredStatement || metadata?.requiredStatement,
         rights: source.rights || metadata?.rights,
-        items: (source.items || []).map((page, pageIndex) => ({
-          ...page,
-          id: `${id}/page/${pageIndex}`,
-          items: page.items?.map((item, index) => ({
-            ...item,
-            id: `${id}/annotation/${pageIndex}/${index}`,
-            target: retarget(item.target),
-          })),
-        })),
+        items: importPages(source.items || [], "page"),
+        ...(source.annotations ? { annotations: importPages(source.annotations, "annotations") } : {}),
       });
     });
     // Keep any images selected alongside the recordings as an ordinary exhibition slide.
     if (audioSelections.length < sourceCanvases.length || data.output.some((item) => item.resource.type !== "Canvas")) {
+      const resolveBody = (body: any) => body?.get?.() ?? ctx.vault.get(body?.ref?.() ?? body) ?? body;
       const imageAnnotations = annotation.filter((item: any) => {
         const value = item.get ? item.get() : item;
         const bodies = Array.isArray(value.body) ? value.body : [value.body];
         return !bodies.some((body: any) => {
-          const resolved = ctx.vault.get(body);
-          return (resolved?.type === "SpecificResource" ? ctx.vault.get(resolved.source) : resolved)?.type === "Sound";
+          const resolved = resolveBody(body);
+          return (resolved?.type === "SpecificResource" ? resolveBody(resolved.source) : resolved)?.type === "Sound";
         });
       });
       const imageCanvasId = ctx.generateId("canvas");
