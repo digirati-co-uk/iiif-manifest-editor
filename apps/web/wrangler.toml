@@ -32,3 +32,26 @@ vars.URL = "https://manifest-editor-preview.digirati.workers.dev"
 kv_namespaces = [
     { binding = "PREVIEW_KV", id = "9708730cddd545a68d255f11fe2d6b89" },
 ]
+
+# Add a dedicated D1 binding to each deployed environment after provisioning it.
+# [[env.production.d1_databases]]
+# binding = "RELEASE_APPROVALS_DB"
+# database_name = "manifest-editor-release-approvals"
+# database_id = "<production database ID>"
+#
+# [[env.preview.d1_databases]]
+# binding = "RELEASE_APPROVALS_DB"
+# database_name = "manifest-editor-release-approvals-preview"
+# database_id = "<separate preview database ID>"
+
+[env.development]
+vars.URL = "http://localhost:3100"
+vars.NEXTJS_ENV = "development"
+kv_namespaces = [
+    { binding = "PREVIEW_KV", id = "9708730cddd545a68d255f11fe2d6b89" },
+]
+
+[[env.development.d1_databases]]
+binding = "RELEASE_APPROVALS_DB"
+database_name = "manifest-editor-release-approvals-local"
+database_id = "d3131570-9f59-4124-bc08-133475a33333"
