@@ -13,6 +13,7 @@ import {
 } from "@manifest-editor/shell";
 import { describe, expect, test, vi } from "vitest";
 import { createOcrClassificationBackgroundAction, type OcrClassificationActionResult } from "./background-action";
+import type { OcrRoutingProfile } from "./model-profile";
 import { OCR_DIFFICULTY_TAG_TYPE, selectOcrDifficulty } from "./ocr-difficulty";
 
 const manifestTarget: BackgroundActionTarget = {
@@ -91,6 +92,38 @@ describe("OCR classification background action", () => {
     expect(() => definition.onResults?.(createContext(vault, definition))).not.toThrow();
   });
 
+  test("preloads and uses the selected routing profile", async () => {
+    const vault = createVault();
+    const blob = new Blob(["image"], { type: "image/jpeg" });
+    const prepareClassifier = vi.fn();
+    const classifyImage = vi.fn().mockResolvedValue(createRun([0.1, 0.8, 0.3]));
+    const definition = createOcrClassificationBackgroundAction({
+      prepareClassifier,
+      getCanvasImage: async () => ({ url: "https://example.org/image.jpg", blob }),
+      classifyImage,
+    });
+    const store = createBackgroundActionsStore([definition]);
+    const context = createContext(vault, definition);
+    const events = new EventTarget();
+    events.addEventListener("@manifest-editor/ocr-classification:config", (event) => {
+      const { detail } = event as CustomEvent<{ resolve: (profile: OcrRoutingProfile) => void }>;
+      event.preventDefault();
+      detail.resolve("quality");
+    });
+
+    vi.stubGlobal("window", events);
+    try {
+      await runBackgroundAction({ store, context });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(store.getState().instances[context.instanceKey]?.status).toBe("complete");
+    expect(prepareClassifier).toHaveBeenCalledExactlyOnceWith("quality");
+    expect(classifyImage.mock.calls).toEqual(Array.from({ length: 3 }, () => [blob, "quality"]));
+    expect(store.getState().plans[context.instanceKey]?.data).toEqual({ profile: "quality" });
+  });
+
   test("classifies canvases and upserts OCR difficulty tags", async () => {
     const vault = createVault();
     const previousTag: ManifestEditorTag = {
@@ -102,8 +135,9 @@ describe("OCR classification background action", () => {
     };
     createManifestEditorTagsApi(vault).addTag({ id: "https://example.org/canvas/1", type: "Canvas" }, previousTag);
 
+    const prepareClassifier = vi.fn();
     const definition = createOcrClassificationBackgroundAction({
-      prepareClassifier: vi.fn(),
+      prepareClassifier,
       getCanvasImage: vi.fn(async (_ctx, canvas) =>
         canvas.id.endsWith("/3")
           ? null
@@ -121,6 +155,7 @@ describe("OCR classification background action", () => {
 
     await runBackgroundAction({ store, context: createContext(vault, definition) });
 
+    expect(prepareClassifier).toHaveBeenCalledExactlyOnceWith("balanced");
     expect(getResourceTags(vault, { id: "https://example.org/canvas/1", type: "Canvas" })).toEqual([
       expect.objectContaining({
         type: OCR_DIFFICULTY_TAG_TYPE,
@@ -187,7 +222,7 @@ describe("OCR classification background action", () => {
     ]);
   });
 
-  test("resumes only incomplete canvas tasks and aggregates previous results", async () => {
+  test("resumes incomplete canvas tasks using the saved profile and aggregates previous results", async () => {
     const vault = createVault();
     const prepareClassifier = vi.fn();
     const classifyImage = vi.fn().mockResolvedValue(createRun([0.1, 0.2, 0.9]));
@@ -225,6 +260,7 @@ describe("OCR classification background action", () => {
       plans: {
         [instanceKey]: {
           version: 1,
+          data: { profile: "budget" },
           tasks: [
             {
               id: "canvas:https://example.org/canvas/1",
@@ -271,8 +307,8 @@ describe("OCR classification background action", () => {
     const instance = store.getState().instances[instanceKey];
     const result = instance?.result as OcrClassificationActionResult;
 
-    expect(prepareClassifier).toHaveBeenCalledTimes(1);
-    expect(classifyImage).toHaveBeenCalledTimes(1);
+    expect(prepareClassifier).toHaveBeenCalledExactlyOnceWith("budget");
+    expect(classifyImage).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), "budget");
     expect(result.classified).toBe(2);
     expect(result.counts).toMatchObject({ medium: 1, difficult: 1 });
     expect(result.classifications.map((item) => item.canvasId)).toEqual([
@@ -368,8 +404,8 @@ describe("OCR classification background action", () => {
     const instance = store.getState().instances[instanceKey];
     const result = instance?.result as OcrClassificationActionResult;
 
-    expect(prepareClassifier).toHaveBeenCalledTimes(1);
-    expect(classifyImage).toHaveBeenCalledTimes(1);
+    expect(prepareClassifier).toHaveBeenCalledExactlyOnceWith("legacy");
+    expect(classifyImage).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), "legacy");
     expect(instance?.status).toBe("complete");
     expect(result.classified).toBe(2);
     expect(result.classifications.map((item) => item.canvasId)).toEqual([
