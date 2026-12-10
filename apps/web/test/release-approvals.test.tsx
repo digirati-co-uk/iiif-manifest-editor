@@ -135,7 +135,9 @@ function upstream({
   registry = true,
   scriptStatus = 200,
 }: { descriptor?: typeof testRelease; js?: string; registry?: boolean; scriptStatus?: number } = {}) {
-  const fetcher = vi.fn(async (url: string) => {
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+    // Node accepts this and the Workers runtime throws, so mimic production.
+    if (init?.redirect === "error") throw new TypeError("Invalid redirect value");
     if (url.startsWith("https://registry.npmjs.org/")) {
       return Response.json({ name: "manifest-editor", versions: registry ? { [version]: {} } : {} });
     }

@@ -7,11 +7,12 @@ import { cdnDirectory, publishedDescriptor } from "./descriptor";
 const registryUrl = "https://registry.npmjs.org/manifest-editor";
 export const stableVersion = /^\d+\.\d+\.\d+$/;
 
+// Workers reject redirect: "error". With "manual" a redirect is simply a response that is not ok.
 export async function npmVersions(signal: AbortSignal) {
   const response = await fetch(registryUrl, {
     headers: { Accept: "application/vnd.npm.install-v1+json" },
     cache: "no-store",
-    redirect: "error",
+    redirect: "manual",
     signal,
   });
   if (!response.ok) throw new Error("Registry unavailable");
@@ -28,7 +29,7 @@ export async function npmVersions(signal: AbortSignal) {
 }
 
 async function cdnFile(url: string, signal: AbortSignal, limit: number) {
-  const response = await fetch(url, { cache: "no-store", redirect: "error", signal });
+  const response = await fetch(url, { cache: "no-store", redirect: "manual", signal });
   if (!response.ok) {
     void response.body?.cancel().catch(() => {});
     if (response.status === 404 || response.status === 410) return null;
