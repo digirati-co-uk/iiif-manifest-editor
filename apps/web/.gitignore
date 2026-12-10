@@ -1,2 +1,5 @@
 .open-next
 .wrangler
+
+.dev.vars*
+.next-approvals/

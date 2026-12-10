@@ -7,7 +7,12 @@ declare namespace Cloudflare {
 		ASSETS: Fetcher;
 	}
 }
-interface CloudflareEnv extends Cloudflare.Env {}
+interface CloudflareEnv extends Cloudflare.Env {
+    URL?: string;
+    RELEASE_APPROVALS_DB?: D1Database;
+    RELEASE_APPROVAL_PASSWORD_HASH?: string;
+    RELEASE_APPROVAL_SESSION_KEY?: string;
+}
 
 // Begin runtime types
 /*! *****************************************************************************

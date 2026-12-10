@@ -19,6 +19,46 @@ For an on-demand check, `pnpm i18n:payload` checks initial chunk membership and
 produces compressed payload measurements. It is not an additional CI gate;
 ordinary development continues using the existing server.
 
+### Release approvals
+
+Set up a local D1 database and an operator password, then start the review server from the repository root.
+
+```sh
+node apps/web/scripts/setup-release-approvals.mjs 'choose-a-local-password'
+NEXT_DEV_WRANGLER_ENV=development NEXT_DIST_DIR=.next-approvals pnpm --filter web exec next dev --port 3100
+```
+
+Open `http://localhost:3100/admin/editor-releases` in Chrome. The setup script writes the
+verifier and session key to the ignored `apps/web/.dev.vars.development` and applies the
+migration to local D1. Keep release approval secrets in the environment-specific file. The shared
+`apps/web/.dev.vars` is tracked. Rerunning setup rotates the signing key and preserves approval history.
+The public feed is at `/api/editor/approvals/feed`. A reader that checks the envelope's deployment ID
+adds `?deploymentId=<its id>`. The reviewer name and notes entered on approval are public in this feed.
+
+For a deployed environment, configure a dedicated `RELEASE_APPROVALS_DB` D1 binding in that
+environment's Wrangler configuration and apply the migration to that database before enabling
+the service. Use a different database and secrets for each environment. A preview without these
+bindings shows the admin page as unconfigured and serves HTTP 503 for the feed.
+
+Generate the two Worker secrets using the same script with `--secrets-only`. For example,
+from `apps/web`, pipe the output directly to Wrangler after configuring the target environment.
+Use a high-entropy password supplied through a local shell variable.
+
+```sh
+node scripts/setup-release-approvals.mjs "$release_approval_password" --secrets-only |
+  pnpm exec wrangler secret bulk --env production
+```
+
+The verifier uses PBKDF2-SHA-256 with a random 128-bit salt and 100,000 iterations, the Workers
+Web Crypto limit. The session cookie lasts 30 minutes. A deployment shares ten login attempts
+per five-minute window across operators.
+
+The bundled 2.2.1 approval stays in the feed during rollout. After revocation, a tenant pinned
+to the revoked version can recover by switching its pin or by reapproving the same verified
+descriptor. Allow time for the subscriber to refresh. If a published descriptor changes, publish
+a new exact version and test both presets again. Existing approvals bind to the original descriptor
+and bytes.
+
 ### Local performance measurements
 
 Use a separate production output directory and port to leave the development server alone:
