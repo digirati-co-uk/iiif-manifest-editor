@@ -47,6 +47,7 @@ export function LanguageMapEditor({
       {resource && (
         <ErrorBoundary>
           <LanguageFieldEditor
+            containerId={`container_${resource.id}_${resource.type}_${dispatchType}`}
             label={apiLabel(propertyLabels[dispatchType])!}
             fields={resource[dispatchType] || {}}
             onSave={changeHandler}

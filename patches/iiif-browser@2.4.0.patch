@@ -1,0 +1,26 @@
+diff --git a/dist/IIIFPluginLogos-B4clzbYs.cjs b/dist/IIIFPluginLogos-B4clzbYs.cjs
+index c8925af98dd785a40c5f8fb9d2833edb8f637902..de3ae24e528ecc9baa974031681cc0aea08ed2c1 100644
+--- a/dist/IIIFPluginLogos-B4clzbYs.cjs
++++ b/dist/IIIFPluginLogos-B4clzbYs.cjs
+@@ -270,7 +270,7 @@ function ImageOptions({ draft, setDraft, cache, requestInit, className, onCancel
+ 							}),
+ 							children: withCurrent(capabilities.qualities, draft.request.quality).map((quality) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+ 								value: quality,
+-								children: quality
++								children: t(`quality${quality}`, quality)
+ 							}, quality))
+ 						})]
+ 					})]
+diff --git a/dist/IIIFPluginLogos-CJyn_nJP.js b/dist/IIIFPluginLogos-CJyn_nJP.js
+index 71506d7cb82af2f7279b54d07fc4ec3b9844485f..1e094c29d8178c8ba7296388fb5d380e778ad42f 100644
+--- a/dist/IIIFPluginLogos-CJyn_nJP.js
++++ b/dist/IIIFPluginLogos-CJyn_nJP.js
+@@ -269,7 +269,7 @@ function ImageOptions({ draft, setDraft, cache, requestInit, className, onCancel
+ 							}),
+ 							children: withCurrent(capabilities.qualities, draft.request.quality).map((quality) => /* @__PURE__ */ jsx("option", {
+ 								value: quality,
+-								children: quality
++								children: t(`quality${quality}`, quality)
+ 							}, quality))
+ 						})]
+ 					})]

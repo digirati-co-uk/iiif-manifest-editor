@@ -242,6 +242,10 @@ export class CreatorResource {
             newResource[key].push(item.ref());
           }
         }
+        // These properties embed their children like other references, but the vault expects one Canvas.
+        if (key === "accompanyingCanvas" || key === "placeholderCanvas") {
+          newResource[key] = newResource[key][0];
+        }
       }
     }
 

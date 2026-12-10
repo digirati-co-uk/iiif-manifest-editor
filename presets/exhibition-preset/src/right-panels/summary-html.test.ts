@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { normalizeSummaryForSave, sanitizeSummaryHtml } from "./summary-html";
+import { normalizeSummaryForSave, sanitizeSummaryHtml, summaryFieldValue } from "./summary-html";
 
 const iiifImage =
   '<img src="https://example.org/iiif/image/full/max/0/default.jpg" alt="A &quot;quoted&quot; image" data-iiif-image="true" />';
@@ -34,5 +34,22 @@ describe("summary HTML", () => {
     expect(html).toBe(
       '<p>Text</p><a href="https://example.org" target="_blank" rel="noopener noreferrer">Link</a><img alt="Unsafe"><a>Entity scheme</a><a>Encoded colon</a><a href="https://example.org/?first=1&amp;second=2">Safe query</a><a href="https://example.org" target="_BLANK" rel="noopener noreferrer">Case-insensitive target</a><img alt="Whitespace scheme"><img alt="Nested"><img src="https://example.org/iiif/image/full/max/0/default.jpg" alt="A &quot;quoted&quot; image" data-iiif-image="true" />',
     );
+  });
+});
+
+describe("summary typing", () => {
+  const saved = (typed: Record<string, string[]>) => normalizeSummaryForSave(typed);
+
+  // Handing the tidied value back rebuilt the input after the first letter, and swallowed spaces.
+  test("keeps what was typed while the stored value is its tidied form", () => {
+    for (const text of ["T", "Test ", "Test  two", ""]) {
+      const typed = { en: [text] };
+      expect(summaryFieldValue(saved(typed), typed)).toBe(typed);
+    }
+  });
+
+  test("takes a change made anywhere else", () => {
+    expect(summaryFieldValue({ en: ["<p>Changed</p>"] }, { en: ["Test "] })).toEqual({ en: ["<p>Changed</p>"] });
+    expect(summaryFieldValue({ en: ["Plain"] }, null)).toEqual({ en: ["<p>Plain</p>"] });
   });
 });
