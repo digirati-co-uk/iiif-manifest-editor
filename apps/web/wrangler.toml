@@ -33,11 +33,12 @@ kv_namespaces = [
     { binding = "PREVIEW_KV", id = "9708730cddd545a68d255f11fe2d6b89" },
 ]
 
-[[d1_databases]]
-binding = "manifest_editor_release_approvals"
+[[env.production.d1_databases]]
+binding = "RELEASE_APPROVALS_DB"
 database_name = "manifest-editor-release-approvals"
 database_id = "9d168b5c-9bad-4226-9a43-f705f78b39b3"
 
+# The preview needs its own database before the admin page works there.
 # [[env.preview.d1_databases]]
 # binding = "RELEASE_APPROVALS_DB"
 # database_name = "manifest-editor-release-approvals-preview"
