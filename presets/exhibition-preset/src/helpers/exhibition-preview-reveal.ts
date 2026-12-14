@@ -57,6 +57,10 @@ function selectAll(input: HTMLElement) {
     input.select();
     return;
   }
+  // Tiptap can overwrite a DOM-only selection on the next transaction.
+  // Use the editor attached to its editable element when available.
+  const tiptap = input as HTMLElement & { editor?: { commands: { selectAll: () => boolean } } };
+  if (input.classList.contains("tiptap") && tiptap.editor?.commands.selectAll()) return;
   const range = document.createRange();
   range.selectNodeContents(input);
   const selection = window.getSelection();
@@ -103,6 +107,7 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
     (property === "metadata" && !!member);
   let frame = 0;
   let selectFrame = 0;
+  let openingPanel = false;
   let removeRing = () => {};
   let openedMetadata = false;
   let addedValue = false;
@@ -131,6 +136,19 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
     const panels = Array.from(document.querySelectorAll<HTMLElement>(editorPanel));
     const panel = panels.find((panel) => panel.getClientRects().length);
     if (!panel) return;
+    // Opening the sidebar resizes the iframe. Its responsive controls can restore
+    // focus to the preview during that transition, undoing the field selection.
+    if (!forceFallback && panel.closest(".transition-entering")) {
+      openingPanel = true;
+      schedule();
+      return;
+    }
+    if (!forceFallback && openingPanel) {
+      // Let the final iframe resize and its focus restoration commit first.
+      openingPanel = false;
+      schedule();
+      return;
+    }
     if (tourStep) {
       const card = panel.querySelector<HTMLElement>(`[data-exhibition-tour-step-id="${CSS.escape(tourStep)}"]`);
       if (card) return finish(card);
@@ -142,6 +160,18 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
     if (property === "requiredStatement" && segment) {
       inputSection = byId(`${id}_${segment}`) ?? null;
       section = inputSection || section;
+    }
+    // The viewer sends the bare path only for “Add metadata row”. Let the sidebar
+    // create and focus the row, disconnecting first so its mutations cannot add another.
+    if (path === "/metadata" && section?.getClientRects().length) {
+      // A repeated activation before typing should return to the pending row.
+      const draft = section.querySelector<HTMLElement>("[data-metadata-draft]");
+      if (draft) return finish(draft, draft.querySelector<HTMLElement>(textInput));
+      const add = section.querySelector<HTMLButtonElement>("[data-metadata-add]");
+      if (!add) return;
+      finish(section);
+      add.click();
+      return;
     }
     if (property === "metadata" && segment !== undefined && member && section) {
       inputSection = null;
@@ -178,10 +208,15 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
   }
 
   function schedule() {
-    cancelAnimationFrame(frame);
+    // A busy preview can mutate on every frame. Keep the pending lookup
+    // instead of postponing it until the deadline.
+    if (frame) return;
     // Wait for the editor to commit and for focus to settle after the click in the iframe.
     frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => findField());
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        findField();
+      });
     });
   }
 
@@ -189,7 +224,7 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
   const deadline = setTimeout(() => {
     observer.disconnect();
     findField(true);
-  }, 900);
+  }, 2000);
   observer.observe(document.body, { childList: true, subtree: true });
   schedule();
 

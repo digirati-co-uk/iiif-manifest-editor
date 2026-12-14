@@ -60,7 +60,16 @@ function pointsToRectangle(points?: number[][] | null): Rectangle | null {
     width: Math.max(...points.map((point) => point[0]!)) - x,
     height: Math.max(...points.map((point) => point[1]!)) - y,
   };
-  return validRectangle(rect) ? rect : null;
+  if (!validRectangle(rect)) return null;
+  // Match the pixel coordinates written by AnnotationTargetEditor before
+  // expanding the canvas. A fractional drag above y=0 must not shift every
+  // other painting down a pixel when the saved y still rounds to zero.
+  return {
+    x: Math.round(rect.x),
+    y: Math.round(rect.y),
+    width: Math.max(1, Math.round(rect.width)),
+    height: Math.max(1, Math.round(rect.height)),
+  };
 }
 
 /** Let the active selection and its screen-sized handles receive events through overlapping portals. */

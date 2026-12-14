@@ -62,6 +62,18 @@ describe("preview field destinations", () => {
                 target: "https://example.org/canvas",
                 body: { id: "https://example.org/image", type: "Image" },
               },
+              {
+                id: "https://example.org/article",
+                type: "Annotation",
+                motivation: "painting",
+                target: "https://example.org/canvas",
+                body: {
+                  id: "https://example.org/text",
+                  type: "TextualBody",
+                  format: "text/html",
+                  value: "<p>Article</p>",
+                },
+              },
             ],
           },
         ],
@@ -79,7 +91,23 @@ describe("preview field destinations", () => {
     expect(to(field.resource, "/metadata")?.tab).toBe("@exhibition/metadata-editor");
   });
 
-  // Selecting the annotation instead would leave the canvas editor showing the first slide.
+  test("painted text uses the annotation editor only when canvas editing is unavailable", () => {
+    const resource = { id: "https://example.org/text", type: "TextualBody" };
+    const annotationId = "https://example.org/article";
+    expect(to(resource, "/value")?.center).toEqual({
+      canvasId: "https://example.org/canvas",
+      annotationId,
+      bodyId: resource.id,
+    });
+    expect(
+      getExhibitionPreviewFieldDestination(vault as any, field.resource, { resource, path: "/value" }, false, false)
+    ).toEqual({
+      resource: { id: annotationId, type: "Annotation" },
+      parent: { id: "https://example.org/page", type: "AnnotationPage" },
+      tab: "@manifest-editor/html-body-editor",
+    });
+  });
+
   test("opens an image from its pencil on its own canvas", () => {
     const destination = to({ id: "https://example.org/painting", type: "Annotation" }, "/body");
     expect(destination?.resource.id).toBe("https://example.org/canvas");

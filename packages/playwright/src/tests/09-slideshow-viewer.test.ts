@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { exportExhibition, reloadSavedExhibition } from "../pom/exhibition";
 
 const viewer = process.env.EXHIBITION_VIEWER_URL || "http://localhost:5174";
 test.skip(!process.env.EXHIBITION_VIEWER_URL, "Requires the local exhibition viewer and its slideshow QA fixtures");
@@ -460,4 +461,82 @@ test("keeps the selected tour pin visible above the details on a phone", async (
     .toBeLessThan(panelBox.y);
   await pin.click();
   await expect(panel).toHaveCount(0);
+});
+
+test("inline display options and metadata edits reach the live slide and export", async ({ page }) => {
+  await importSlideshow(page, kitchenSink);
+  await item(page, "Image right editorial test").click();
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  const slide = frame.locator(".delft-slide:not([inert])");
+  await slide.locator('[data-iiif-path="/summary"]').hover();
+  await frame.getByRole("button", { name: "Display options" }).click();
+  await frame.getByRole("menuitemradio", { name: "Text below image" }).click();
+  await expect(slide.locator(".exhibition-info-block").locator("../..")).toHaveCSS("flex-direction", "column");
+
+  await slide.getByRole("button", { name: "Show information about Image right editorial test" }).click();
+  const value = frame.getByRole("dialog").locator('[data-iiif-path="/metadata/0/value"]');
+  await value.click();
+  const field = page
+    .getByRole("tabpanel", { name: "Text content" })
+    .getByRole("textbox", { name: "Value (English)", exact: true });
+  await expect(field).toBeFocused();
+  await field.fill("Edited from slide details");
+  await field.blur();
+  await expect(value).toHaveText("Edited from slide details");
+
+  const exported = await exportExhibition(page);
+  const edited = exported.items.find((canvas: { id: string }) => canvas.id.endsWith("/right"));
+  expect(edited.behavior).toContain("bottom");
+  expect(edited.metadata).toEqual([{ label: { en: ["Fixture"] }, value: { en: ["Edited from slide details"] } }]);
+});
+
+test("Add metadata row in slide details creates a new editable row", async ({ page }) => {
+  await importSlideshow(page, kitchenSink);
+  await item(page, "Image right editorial test").click();
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  const slide = frame.locator(".delft-slide:not([inert])");
+  await slide.getByRole("button", { name: "Show information about Image right editorial test" }).click();
+  const details = frame.getByRole("dialog");
+  await expect(details.locator('[data-iiif-path="/metadata/0/label"]')).toHaveText("Fixture");
+  await details.getByText("Add metadata row", { exact: true }).click();
+  const panel = page.getByRole("tabpanel", { name: "Text content" });
+  await expect(panel.getByRole("button", { name: "Add metadata item" })).toBeVisible();
+  const row = panel.locator('[data-metadata-index="1"]');
+  const label = row.getByRole("textbox", { name: "Label (English)" });
+  await expect(label).toBeFocused();
+  await label.fill("Collection");
+  const value = row.getByRole("textbox", { name: "Value (English)" });
+  await value.fill("Leeds collection");
+  await value.blur();
+  await expect(details.locator('[data-iiif-path="/metadata/1/value"]')).toHaveText("Leeds collection");
+  const exportedSlide = (await exportExhibition(page)).items[1];
+  expect(exportedSlide.metadata).toEqual([
+    { label: { en: ["Fixture"] }, value: { en: ["Long editorial and metadata"] } },
+    { label: { en: ["Collection"] }, value: { en: ["Leeds collection"] } },
+  ]);
+  await reloadSavedExhibition(page, "Leeds collection");
+  expect((await exportExhibition(page)).items[1]).toEqual(exportedSlide);
+});
+
+test("repeated Add metadata row on an empty slide returns to the blank label", async ({ page }) => {
+  await importSlideshow(page, kitchenSink);
+  await item(page, "Left editorial").click();
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  const slide = frame.locator(".delft-slide:not([inert])");
+  await expect(slide.locator('[data-iiif-path="/summary"]')).toBeVisible();
+  await page.getByRole("group", { name: "Preview editing" }).getByRole("button", { name: "Show all" }).click();
+  await slide.getByRole("button", { name: "Show information about Left editorial" }).click();
+  const add = frame.getByRole("dialog").getByText("Add metadata row", { exact: true });
+  await add.click();
+  const rows = page.locator("[data-metadata-index]");
+  const label = rows.first().getByRole("textbox", { name: "Label (English)" });
+  await expect(label).toBeFocused();
+  await add.press("Enter");
+  await expect(label).toBeFocused();
+  await expect(rows).toHaveCount(1);
+  await label.fill("Publisher");
+  await label.blur();
+  await add.click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1).getByRole("textbox", { name: "Label (English)" })).toBeFocused();
 });

@@ -191,6 +191,11 @@ function MetadataRow({
     <fieldset
       data-metadata-index={index}
       data-metadata-id={item.id}
+      data-metadata-draft={
+        isEditing && index === itemCount - 1 && !firstLanguageValue(item.label) && !firstLanguageValue(item.value)
+          ? ""
+          : undefined
+      }
       aria-label={t("messages.metadataItem", { number: index + 1 })}
       className="mb-2 rounded border border-gray-200 bg-white p-0 shadow-sm focus-within:ring focus-within:ring-me-primary-500"
       ref={setNodeRef}
@@ -448,6 +453,7 @@ export function Metadata({ renderItemActions, children, embedded }: MetadataProp
       )}
 
       <ActionButton
+        data-metadata-add=""
         className="mt-2"
         onPress={() => {
           setPendingNewItemCount(itemCount);

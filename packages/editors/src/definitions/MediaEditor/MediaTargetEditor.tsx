@@ -113,6 +113,7 @@ export function MediaTargetEditor() {
   return (
     <InputContainer $wide>
       <BoxSelectorField
+        key={annotationEditor.ref().id}
         selector={currentSelector}
         form
         isDisabled={isActive}

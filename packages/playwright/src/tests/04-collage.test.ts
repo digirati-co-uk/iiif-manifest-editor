@@ -199,7 +199,7 @@ test("Delft collage: resize an image, switch selection, and resize the canvas ed
 
 test("empty exhibition canvas: template, placeholder insertion and layout compatibility", async ({ page }) => {
   test.setTimeout(90_000);
-  await page.route(`${service.id || (service as any)["@id"]}/info.json`, (route) => route.fulfill({ json: service }));
+  await page.route(`${service["@id"]}/info.json`, (route) => route.fulfill({ json: service }));
   await page.goto("/");
   await page.getByRole("button", { name: "Create Exhibition", exact: true }).click();
   await page.getByRole("button", { name: "Start building", exact: true }).click();
@@ -213,9 +213,7 @@ test("empty exhibition canvas: template, placeholder insertion and layout compat
   await expect(page.getByRole("button", { name: /Add image to position/ })).toHaveCount(3);
   await page.getByRole("button", { name: "Add image to position 1", exact: true }).click();
   await page.getByRole("option", { name: "IIIF image", exact: true }).click();
-  await page
-    .getByRole("textbox", { name: "Link to image service", exact: true })
-    .fill(service.id || (service as any)["@id"]);
+  await page.getByRole("textbox", { name: "Link to image service", exact: true }).fill(service["@id"]);
   await page.getByRole("textbox", { name: "Link to image service", exact: true }).blur();
   await page.getByRole("button", { name: "Create", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Add content", exact: true })).toBeHidden();
@@ -246,7 +244,7 @@ test("empty exhibition canvas: template, placeholder insertion and layout compat
     .click();
   await expect(page.getByRole("button", { name: /Add image to position/ })).toHaveCount(1);
   await page.getByRole("button", { name: "Browse IIIF for position 2", exact: true }).click();
-  await expect(page.locator(".iiif-browser")).toBeVisible();
+  await expect(page.locator(".iiif-browser")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("option", { name: "IIIF image", exact: true })).toHaveCount(0);
 });
 

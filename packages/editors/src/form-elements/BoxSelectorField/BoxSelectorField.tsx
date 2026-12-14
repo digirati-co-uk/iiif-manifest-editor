@@ -2,7 +2,7 @@ import { useTranslations } from "@manifest-editor/i18n";
 import { BoxSelector } from "@iiif/helpers";
 import { FieldsetContainer, Input, InputContainer, InputLabel } from "../../components/Input";
 import { FlexContainer, FlexContainerColumn } from "@manifest-editor/ui/components/layout/FlexContainer";
-import { Fragment, ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 
 interface BoxSelectorFieldProps {
   selector: BoxSelector;
@@ -22,34 +22,23 @@ export function BoxSelectorField({
   children,
 }: BoxSelectorFieldProps) {
   const t = useTranslations("editors");
-  const formEl = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (formEl.current) {
-      formEl.current.reset();
-    }
-  }, [selector]);
-
   if (!selector.spatial || selector.spatial.unit !== "pixel") {
     return null;
   }
 
+  // Parsing the same annotation creates a fresh selector on every render.
+  // Reset uncontrolled inputs only when the stored coordinates change.
+  const { x, y, width, height } = selector.spatial;
   const fields = (
     <FieldsetContainer id="box-selector-fieldset" $inline={inlineFieldset}>
-      <FlexContainer>
+      <FlexContainer key={`${x},${y},${width},${height}`}>
         <input type="hidden" name="selector.type" value="BoxSelector" />
         <FlexContainerColumn style={{ width: "100%", marginRight: "0.4em" }}>
           <InputContainer>
-            <InputLabel $margin htmlFor="type">
+            <InputLabel $margin htmlFor="selector-x">
               x
             </InputLabel>
-            <Input
-              id="selector-x"
-              name="selector.x"
-              type="number"
-              defaultValue={selector.spatial.x}
-              disabled={isDisabled}
-            />
+            <Input id="selector-x" name="selector.x" type="number" defaultValue={x} disabled={isDisabled} />
           </InputContainer>
         </FlexContainerColumn>
         <FlexContainerColumn style={{ width: "100%", marginRight: "0.4em" }}>
@@ -57,39 +46,27 @@ export function BoxSelectorField({
             <InputLabel $margin htmlFor="selector-y">
               y
             </InputLabel>
-            <Input
-              id="selector-y"
-              name="selector.y"
-              type="number"
-              defaultValue={selector.spatial.y}
-              disabled={isDisabled}
-            />
+            <Input id="selector-y" name="selector.y" type="number" defaultValue={y} disabled={isDisabled} />
           </InputContainer>
         </FlexContainerColumn>
         <FlexContainerColumn style={{ width: "100%", marginRight: "0.4em" }}>
           <InputContainer>
-            <InputLabel $margin htmlFor="type">
+            <InputLabel $margin htmlFor="selector-width">
               {t("ui.width")}
             </InputLabel>
-            <Input
-              id="selector-width"
-              name="selector.width"
-              type="number"
-              defaultValue={selector.spatial.width}
-              disabled={isDisabled}
-            />
+            <Input id="selector-width" name="selector.width" type="number" defaultValue={width} disabled={isDisabled} />
           </InputContainer>
         </FlexContainerColumn>
         <FlexContainerColumn style={{ width: "100%", marginRight: "0.4em" }}>
           <InputContainer>
-            <InputLabel $margin htmlFor="selector-y">
+            <InputLabel $margin htmlFor="selector-height">
               {t("ui.height")}
             </InputLabel>
             <Input
               id="selector-height"
               name="selector.height"
               type="number"
-              defaultValue={selector.spatial.height}
+              defaultValue={height}
               disabled={isDisabled}
             />
           </InputContainer>
@@ -102,7 +79,6 @@ export function BoxSelectorField({
   if (form) {
     return (
       <form
-        ref={formEl}
         onSubmit={(e) => {
           e.preventDefault();
           if (onSubmit) {
@@ -126,7 +102,5 @@ export function BoxSelectorField({
     );
   }
 
-  const serialised = `${selector.spatial.x},${selector.spatial.y},${selector.spatial.width},${selector.spatial.height}`;
-
-  return <Fragment key={serialised}>{fields}</Fragment>;
+  return fields;
 }

@@ -186,7 +186,7 @@ export function getExhibitionPreviewFieldDestination(
         }
         if (isBody) {
           // The text of a text slide is written on the canvas itself.
-          if (painting || canvas.behavior?.includes("info")) {
+          if (canvasEditing && (painting || canvas.behavior?.includes("info"))) {
             return { ...canvasDestination, center: { canvasId: canvas.id, annotationId: annotation.id, bodyId: id } };
           }
           return { resource: ref, parent: pageRef, tab: "@manifest-editor/html-body-editor" };

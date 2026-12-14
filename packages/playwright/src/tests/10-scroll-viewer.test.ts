@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { exportExhibition, reloadSavedExhibition } from "../pom/exhibition";
 
 const viewer = process.env.EXHIBITION_VIEWER_URL || "http://localhost:5174";
 test.skip(!process.env.EXHIBITION_VIEWER_URL, "Requires the local exhibition viewer and its scroll QA fixtures");
@@ -98,7 +99,7 @@ test("loads the next scroll image while it is still below the viewport", async (
   // Check that the offscreen image has actually painted before scrolling begins.
   await expect
     .poll(() =>
-      nextImage.evaluate((canvas) => {
+      nextImage.evaluate((canvas: HTMLCanvasElement) => {
         const ctx = canvas.getContext("2d");
         return ctx?.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data[3] ?? 0;
       })
@@ -340,9 +341,9 @@ test("plays local audio and video and opens and closes the YouTube embed", async
   await page.locator("#s11").getByRole("button", { name: "Play media" }).click();
   const player = page.getByRole("dialog", { name: "Media player" });
   const video = player.locator("video");
-  await expect.poll(() => video.evaluate((element) => element.videoWidth)).toBe(320);
-  await video.evaluate((element) => element.play());
-  await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0);
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBe(320);
+  await video.evaluate((element: HTMLVideoElement) => element.play());
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0);
   await page.keyboard.press("Escape");
   await expect(video).toHaveCount(0);
 
@@ -398,8 +399,12 @@ test("shows the compiled scroll preview and applies saved settings from the edit
   const format = page.getByRole("button", { name: "Use Scrolling story format", exact: true });
   await expect(async () => {
     if (!(await format.isVisible())) {
-      await page.getByRole("button", { name: "Choose preview" }).click({ timeout: 1000 });
-      await page.getByRole("menuitem", { name: "Change exhibition format" }).click({ timeout: 1000 });
+      const change = page.getByRole("menuitem", { name: "Change exhibition format" });
+      // A previous attempt may already have opened the menu, which blocks clicks on its trigger.
+      if (!(await change.isVisible())) {
+        await page.getByRole("button", { name: "Choose preview" }).click({ timeout: 1000 });
+      }
+      await change.click({ timeout: 1000 });
     }
     await expect(format).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 5000 });
@@ -491,7 +496,7 @@ test("edits fields from the live preview while links and controls keep working",
   await expect(frame.locator("[data-iiif-editable], .exv-overlay")).toHaveCount(0);
 });
 
-test("opens an image from its pencil in the sidebar of the scrolling editor", async ({ page }) => {
+test("the second image pencil edits only its own painting through reload", async ({ page }) => {
   await importFixture(page, kitchen, "/exhibition/scroll");
   await page
     .getByRole("navigation", { name: "Editor panels" })
@@ -499,11 +504,23 @@ test("opens an image from its pencil in the sidebar of the scrolling editor", as
     .click();
   const frame = page.frameLocator('iframe[title="Exhibition preview"]');
   await frame.locator("#s3").evaluate((section) => section.scrollIntoView({ block: "start" }));
-  await expect(frame.locator('#s3 [data-iiif-area][data-iiif-path="/body"]').first()).toBeAttached();
-  await frame.locator("#s3 .exhibition-canvas-panel").first().hover();
-  await frame.getByRole("button", { name: /^Edit image/ }).click();
-  await expect(page.getByRole("tab", { name: /^(Media|Choice)$/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("This field has no matching editor in this preset.")).toHaveCount(0);
+  const expected = (await exportExhibition(page)).items[3];
+  const images = frame.locator('#s3 [data-iiif-area][data-iiif-path="/body"]');
+  await expect(images).toHaveCount(2);
+  await images.nth(1).hover();
+  await frame.getByRole("button", { name: "Edit image 2", exact: true }).click();
+  const media = page.getByRole("tabpanel", { name: "Media" });
+  const x = media.getByRole("spinbutton", { name: "x", exact: true });
+  await expect(x).toHaveValue("510");
+  await x.fill("490");
+  // Toggling preview outlines rerenders the editor while a position is still a draft.
+  await page.getByRole("button", { name: "Show all", exact: true }).click();
+  await expect(x).toHaveValue("490");
+  await media.getByRole("button", { name: "Update target" }).click();
+  expected.items[0].items[1].target = expected.id + "#xywh=490,0,290,450";
+  expect((await exportExhibition(page)).items[3]).toEqual(expected);
+  await reloadSavedExhibition(page, "490,0,290,450");
+  expect((await exportExhibition(page)).items[3]).toEqual(expected);
 });
 
 test("returns from the full preview to the picked image on its own slide", async ({ page }) => {
@@ -544,24 +561,25 @@ test("keeps panel information buttons behind the scroll header", async ({ page }
   const info = page.getByRole("button", { name: "Show information about Long floating editorial" });
   await expect(info).toBeVisible();
 
-  const headerBox = (await header.boundingBox())!;
-  await info.evaluate(
-    (button, headerCenter) => {
-      const { top, height } = button.getBoundingClientRect();
-      window.scrollBy({ top: top + height / 2 - headerCenter, behavior: "instant" });
-    },
-    headerBox.y + headerBox.height / 2
-  );
-
+  // Initial anchor navigation and image loading can still move the section.
+  // Re-establish the overlap before testing the actual hit target.
   await expect
-    .poll(() =>
-      info.evaluate((button) => {
-        const { left, top, width, height } = button.getBoundingClientRect();
-        const hit = document.elementFromPoint(left + width / 2, top + height / 2);
-        return Boolean(hit?.closest(".exv-scroll-progress"));
-      })
-    )
-    .toBe(true);
+    .poll(async () => {
+      const box = (await header.boundingBox())!;
+      return info.evaluate(
+        async (button, headerCenter) => {
+          const { top, height } = button.getBoundingClientRect();
+          window.scrollBy({ top: top + height / 2 - headerCenter, behavior: "instant" });
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          const rect = button.getBoundingClientRect();
+          const y = rect.top + rect.height / 2;
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, y);
+          return { headerCenter, buttonCenter: y, headerOnTop: Boolean(hit?.closest(".exv-scroll-progress")) };
+        },
+        box.y + box.height / 2
+      );
+    })
+    .toMatchObject({ headerOnTop: true });
 
   await page.evaluate(() => window.scrollBy({ top: -64, behavior: "instant" }));
   await info.click();
@@ -636,7 +654,7 @@ test("caption clearance caches caption sizes during scrolling", async ({ page },
       await expect(tour.locator("canvas").first()).toBeVisible();
       const sample = await tour.evaluate(async (element) => {
         const metrics = (
-          window as Window & {
+          window as unknown as Window & {
             scrollTourMetrics: { captionObservations: number; captionRectReads: number };
           }
         ).scrollTourMetrics;
@@ -682,3 +700,70 @@ test("caption clearance caches caption sizes during scrolling", async ({ page },
     contentType: "application/json",
   });
 });
+
+test("inline editing opens the painted text of a scrolling info box", async ({ page }) => {
+  await importFixture(page, kitchen, "/exhibition/scroll");
+  await page
+    .getByRole("navigation", { name: "Editor panels" })
+    .getByRole("button", { name: "Preview", exact: true })
+    .click();
+  const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+  const article = frame.locator('#s5 [data-iiif-path="/value"]');
+  await expect(article).toContainText("Text-only article");
+  await article.press("Enter");
+  const editor = page.getByRole("tabpanel", { name: "HTML" }).getByRole("textbox", { name: "English text value" });
+  await expect(editor).toBeFocused();
+  await expect(editor).toContainText("Text-only article");
+  await expect.poll(() => page.evaluate(() => getSelection()?.toString())).toContain("End of the text-only article.");
+  await page.keyboard.type("Revised scrolling article");
+  await expect(editor).toHaveText("Revised scrolling article");
+  await editor.blur();
+  await expect(article).toHaveText("Revised scrolling article");
+  const slide = (await exportExhibition(page)).items[5];
+  const painting = slide.items[0].items[0];
+  expect(painting.id).toBe(slide.id + "/painting/1");
+  expect(painting.body.language).toBe("en");
+  expect(painting.body.value).toContain("Revised scrolling article");
+  expect(slide.summary).toBeUndefined();
+  await reloadSavedExhibition(page, "Revised scrolling article");
+  expect((await exportExhibition(page)).items[5]).toEqual(slide);
+});
+
+for (const format of ["Leeds exhibition", "Leeds exhibition scroll", "Leeds exhibition slideshow"]) {
+  test(`${format} adds the first exhibition metadata row from the keyboard`, async ({ page }) => {
+    await importFixture(page, kitchen);
+    if (format !== "Leeds exhibition scroll") {
+      await page.getByRole("button", { name: "Choose preview", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Change exhibition format" }).click();
+      await page.getByRole("button", { name: `Use ${format} format`, exact: true }).click();
+    }
+    await page
+      .getByRole("navigation", { name: "Editor panels" })
+      .getByRole("button", { name: "Preview", exact: true })
+      .click();
+    const frame = page.frameLocator('iframe[title="Exhibition preview"]');
+    await expect(frame.locator("[data-iiif-editable]").first()).toBeAttached();
+    const showAll = page.getByRole("group", { name: "Preview editing" }).getByRole("button", { name: "Show all" });
+    await showAll.click();
+    await expect(showAll).toHaveAttribute("aria-pressed", "true");
+    const trigger = frame.getByRole("button", { name: "Show information about Scrolling exhibition kitchen sink" });
+    await trigger.press("Enter");
+    const add = frame.getByRole("dialog").getByText("Add metadata row", { exact: true });
+    await expect(add).toBeVisible();
+    await add.press("Escape");
+    await expect(add).toBeHidden();
+    expect((await exportExhibition(page)).metadata ?? []).toHaveLength(0);
+    await trigger.press("Enter");
+    await add.press("Enter");
+    const row = page.locator('[data-metadata-index="0"]');
+    const label = row.getByRole("textbox", { name: "Label (English)" });
+    await expect(label).toBeFocused();
+    await label.fill("Curator");
+    const value = row.getByRole("textbox", { name: "Value (English)" });
+    await value.fill("Leeds");
+    await value.blur();
+    const saved = await exportExhibition(page);
+    expect(saved.metadata).toEqual([{ label: { en: ["Curator"] }, value: { en: ["Leeds"] } }]);
+    expect(saved.items[2].metadata ?? []).toHaveLength(0);
+  });
+}
