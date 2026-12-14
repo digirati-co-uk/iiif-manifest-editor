@@ -17,6 +17,7 @@ export function TourAnnotationEditor({
   useSlideshowWorkbench?: boolean;
 }) {
   const [annotation, { annotationTarget, highlightProps }] = useAnnotationInfo();
+  const cardProps = { ...highlightProps, "data-exhibition-tour-step-id": annotation?.id };
 
   const resource = useMemo(() => {
     if (annotationTarget) {
@@ -32,7 +33,7 @@ export function TourAnnotationEditor({
           <TourPaintingAnnotationEditor
             editAlignment={editAlignment}
             originalAnnotationId={annotation?.id}
-            highlightProps={highlightProps}
+            highlightProps={cardProps}
             index={index}
             tourStyle={tourStyle}
             useSlideshowWorkbench={useSlideshowWorkbench}
@@ -46,7 +47,7 @@ export function TourAnnotationEditor({
     <ResourceEditingProvider resource={resource}>
       <TourNormalAnnotationEditor
         editAlignment={editAlignment}
-        highlightProps={highlightProps}
+        highlightProps={cardProps}
         index={index}
         tourStyle={tourStyle}
         useSlideshowWorkbench={useSlideshowWorkbench}

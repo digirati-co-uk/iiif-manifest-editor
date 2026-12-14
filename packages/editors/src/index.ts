@@ -5,6 +5,7 @@ export * from "./definitions";
 export * from "./definitions/components";
 export * from "./helpers";
 export * from "./helpers/annotation-editing";
+export * from "./helpers/canvas-image-selection";
 export * from "./helpers/center-rectangles";
 export * from "./helpers/choice-painting-annotations";
 export * from "./helpers/constrain-position";
@@ -20,3 +21,5 @@ export { ActionPill } from "./components/CanvasLayout/ui";
 
 export { CanvasImageMode, CanvasShapePicker } from "./components/CanvasLayout/CanvasImageMode";
 export { useAddCanvasImage } from "./components/CanvasLayout/useAddCanvasImage";
+
+export { ResourceMetadataContent, ResourceMetadataTab } from "./definitions/Metadata/ResourceMetadata";

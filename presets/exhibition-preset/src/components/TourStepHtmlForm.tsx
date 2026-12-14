@@ -3,13 +3,34 @@ import { useRef, useState } from "react";
 import { sanitizeSummaryHtml } from "../right-panels/summary-html";
 import { joinTourStepHtml, splitTourStepHtml } from "./tour-step-html";
 
-export function TourStepHtmlForm({
-  value,
+export function TourStepLanguageSelect({
+  language,
+  languages,
   onChange,
 }: {
-  value: string;
-  onChange: (value: string) => void;
+  language: string;
+  languages: string[];
+  onChange: (language: string) => void;
 }) {
+  return (
+    <label className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700">
+      Language
+      <select
+        className="rounded border border-slate-200 bg-white px-2 py-1"
+        value={language}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      >
+        {Array.from(new Set([language, ...languages.filter(Boolean)])).map((code) => (
+          <option key={code} value={code}>
+            {code === "none" ? "No language" : code}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function TourStepHtmlForm({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [initial] = useState(() => splitTourStepHtml(value));
   const valueRef = useRef(value);
 
@@ -32,15 +53,11 @@ export function TourStepLabelSummaryForm({
 }: {
   label: string;
   summary: string;
-  onChange: (value: { label: string; summary: string }) => void;
+  onChange: (value: { label: string; summary: string }, field: "label" | "summary") => void;
 }) {
   const [label, setLabel] = useState(initialLabel);
   const labelRef = useRef(initialLabel);
   const summaryRef = useRef(initialSummary);
-
-  const update = (nextLabel: string, nextSummary: string) => {
-    onChange({ label: nextLabel, summary: nextSummary });
-  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -53,7 +70,7 @@ export function TourStepLabelSummaryForm({
             const nextLabel = event.currentTarget.value;
             labelRef.current = nextLabel;
             setLabel(nextLabel);
-            update(nextLabel, summaryRef.current);
+            onChange({ label: nextLabel, summary: summaryRef.current }, "label");
           }}
         />
       </label>
@@ -64,7 +81,7 @@ export function TourStepLabelSummaryForm({
             value={summaryRef.current}
             onChange={(nextSummary) => {
               summaryRef.current = nextSummary;
-              update(labelRef.current, nextSummary);
+              onChange({ label: labelRef.current, summary: nextSummary }, "summary");
             }}
           />
         </div>
@@ -79,13 +96,7 @@ export function TourStepHtmlPreview({ value }: { value: string }) {
   return <TourStepLabelSummaryPreview label={label ?? ""} summary={summary} />;
 }
 
-export function TourStepLabelSummaryPreview({
-  label,
-  summary,
-}: {
-  label: string;
-  summary: string;
-}) {
+export function TourStepLabelSummaryPreview({ label, summary }: { label: string; summary: string }) {
   return (
     <>
       <div className="whitespace-nowrap overflow-ellipsis w-full overflow-x-hidden">

@@ -60,6 +60,7 @@ export function FallbackAnnotationEditor() {
       {currentSelector && currentSelector.type === "BoxSelector" ? (
         <InputContainer $wide>
           <BoxSelectorField
+            key={annotationEditor.ref().id}
             selector={currentSelector}
             form
             inlineFieldset

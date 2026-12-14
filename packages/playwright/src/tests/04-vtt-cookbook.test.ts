@@ -96,6 +96,31 @@ test(
     await captionLabel.blur();
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(captionSection.getByText("English subtitles", { exact: true })).toBeVisible();
+    const projectId = new URL(page.url()).pathname.split("/")[2];
+    // The caption row updates from the live vault before the workspace autosave runs.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            ({ projectId, captionId }) =>
+              new Promise((resolve, reject) => {
+                const request = indexedDB.open("manifest-editor-projects-v2");
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                  const db = request.result;
+                  const tx = db.transaction("manifest-editor-project-store", "readonly");
+                  const saved = tx.objectStore("manifest-editor-project-store").get(projectId);
+                  saved.onsuccess = () =>
+                    resolve(saved.result?.vaultData?.entities?.ContentResource?.[captionId]?.label?.en);
+                  saved.onerror = () => reject(saved.error);
+                  tx.oncomplete = () => db.close();
+                };
+              }),
+            { projectId, captionId: captions.id }
+          ),
+        { timeout: 15_000 }
+      )
+      .toEqual(["English subtitles"]);
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Untitled canvas", exact: true }).click();
     await expect(captionSection.getByText("English subtitles", { exact: true })).toBeVisible();

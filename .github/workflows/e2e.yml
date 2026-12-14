@@ -36,6 +36,26 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Install Chromium and system dependencies
         run: pnpm --filter playwright exec playwright install --with-deps chromium
+      - name: Start pinned Exhibition Viewer
+        if: github.event_name == 'pull_request'
+        env:
+          # Match the Exhibition Viewer package revision in pnpm-workspace.yaml.
+          VIEWER_REVISION: 58a5ef7d1970322db473b33b45154524f51b0ffa
+        run: |
+          viewer="$RUNNER_TEMP/exhibition-viewer"
+          git init "$viewer"
+          git -C "$viewer" fetch --depth=1 https://github.com/digirati-co-uk/exhibition-viewer.git "$VIEWER_REVISION"
+          git -C "$viewer" checkout --detach FETCH_HEAD
+          pnpm --dir "$viewer" install --frozen-lockfile
+          pnpm --dir "$viewer" exec vite --port 5174 --strictPort > "$RUNNER_TEMP/exhibition-viewer.log" 2>&1 &
+          if ! curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-connrefused http://localhost:5174/scroll-qa/kitchen-sink.json > /dev/null; then
+            cat "$RUNNER_TEMP/exhibition-viewer.log"
+            exit 1
+          fi
+          echo "EXHIBITION_VIEWER_URL=http://localhost:5174" >> "$GITHUB_ENV"
+      - name: Smoke test the bundled Exhibition Viewer
+        if: github.event_name == 'pull_request'
+        run: pnpm --filter @manifest-editor/exhibition-preset exec vitest run src/center-panels/ExhibitionCenterPanel.test.tsx
       - name: Regression tests
         run: |
           pnpm --filter playwright test --grep-invert @cookbook --output=test-results/regression
