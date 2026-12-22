@@ -7,6 +7,7 @@ import type { ManifestDiff, ResourceChange } from "@iiif/helpers/diff";
 export interface UndoneEntry {
   id: string;
   sourceUrl: string;
+  version?: string;
   at: number;
   /** The change the user clicked. */
   change: ResourceChange;
@@ -41,16 +42,15 @@ export function createUndoneEntry(
   sourceUrl: string,
   diff: ManifestDiff,
   change: ResourceChange,
-  changeIds: string[]
+  version?: string
 ): UndoneEntry {
-  const changes = diff.changes.filter((candidate) => changeIds.includes(candidate.id));
-  const resources = new Set(changes.map((candidate) => candidate.resource.id));
   return {
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     sourceUrl,
     at: Date.now(),
     change,
-    changeIds,
-    diff: { ...diff, changes, mappings: diff.mappings.filter((mapping) => resources.has(mapping.id)) },
+    version,
+    changeIds: diff.changes.map((c) => c.id),
+    diff,
   };
 }

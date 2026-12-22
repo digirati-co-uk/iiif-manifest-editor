@@ -1,3 +1,4 @@
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { useTranslations } from "@manifest-editor/i18n";
 import { Button } from "@manifest-editor/ui/atoms/Button";
 import { useMemo } from "react";
@@ -23,7 +24,7 @@ export function ExportPanel(props: ExportPanelProps) {
   const actions = useLayoutActions();
 
   const version3 = useMemo(() => {
-    return JSON.stringify(vault.toPresentation3(manifest as any), null, 2);
+    return JSON.stringify(cleanImageServiceIds(vault.toPresentation3(manifest as any)), null, 2);
   }, [manifest, vault]);
 
   const version2 = useMemo(() => {
@@ -50,7 +51,7 @@ export function ExportPanel(props: ExportPanelProps) {
               children: (
                 <div style={{ maxWidth: "100%" }}>
                   <pre style={{ whiteSpace: "pre-wrap" }}>
-                    {JSON.stringify(vault.toPresentation3(manifest as any), null, 2)}
+                    {version3}
                   </pre>
                   <ButtonRow data-sticky="true">
                     <Button onClick={() => copyToClipboard(version3)}>{t("export.copy")}</Button>

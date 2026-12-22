@@ -33,6 +33,7 @@
     "./madoc/components/EmptyState": "./madoc/components/EmptyState.tsx",
     "./components/layout/Accordion/Accordion": "./components/layout/Accordion/Accordion.tsx",
     "./editors/Input": "./editors/Input.tsx",
+    "./helpers/clean-image-service-ids": "./helpers/clean-image-service-ids.ts",
     "./helpers/strict-mode-droppable": "./helpers/strict-mode-droppable.tsx",
     "./components/organisms/RichMediaLink/RichMediaLink": "./components/organisms/RichMediaLink/RichMediaLink.tsx",
     "./DeleteButton": "./ui/DeleteButton/DeleteButton.tsx",

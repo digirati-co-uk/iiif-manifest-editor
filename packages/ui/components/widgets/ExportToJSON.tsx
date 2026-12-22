@@ -1,12 +1,12 @@
+import { cleanImageServiceIds } from "../../helpers/clean-image-service-ids";
 import { useTranslations } from "@manifest-editor/i18n";
 import { useState, useRef, useEffect } from "react";
 import { CalltoButton } from "../../atoms/Button";
 import { FlexContainer, FlexContainerColumn } from "../layout/FlexContainer";
 import { TabPanel } from "../layout/TabPanel";
 import { WarningMessage } from "../../atoms/callouts/WarningMessage";
-import { useManifest } from "../../hooks/useManifest";
 import { JSONPreview } from "../../atoms/JSONPreview";
-import { useCollection, useVault } from "react-iiif-vault";
+import { useCollection, useManifest, useVault } from "react-iiif-vault";
 import { PaddingComponentSmall } from "../../atoms/PaddingComponent";
 
 export const ExportToJson: React.FC<{
@@ -26,11 +26,14 @@ export const ExportToJson: React.FC<{
     setCopySuccess(false);
   }, [selected]);
 
-  function copyToClipboard() {
-    const man = selected === 1 && resource ? vault.toPresentation2(resource) : resource;
+  function exportSelected() {
+    if (!resource) return;
+    return selected === 1 ? vault.toPresentation2(resource) : cleanImageServiceIds(vault.toPresentation3(resource));
+  }
 
+  function copyToClipboard() {
     if (textAreaRef && textAreaRef.current) {
-      navigator.clipboard.writeText(JSON.stringify(man));
+      navigator.clipboard.writeText(JSON.stringify(exportSelected()));
       setCopySuccess(true);
     }
   }
@@ -58,7 +61,7 @@ export const ExportToJson: React.FC<{
     }
     e.preventDefault();
     downloadFile(
-      JSON.stringify(selected === 1 && resource ? vault.toPresentation2(resource) : vault.toPresentation3(resource)),
+      JSON.stringify(exportSelected()),
       //  defaulting to manifest id for the filename but we can change this.
       resource.id + ".json",
       "text/json"
@@ -78,7 +81,9 @@ export const ExportToJson: React.FC<{
                 component: (
                   <JSONPreview>
                     <pre>
-                      <code ref={textAreaRef}>{JSON.stringify(vault.toPresentation3(resource), null, 2)}</code>
+                      <code ref={textAreaRef}>
+                        {JSON.stringify(cleanImageServiceIds(vault.toPresentation3(resource)), null, 2)}
+                      </code>
                     </pre>
                   </JSONPreview>
                 ),

@@ -1,4 +1,5 @@
 "use client";
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { HeaderLanguageMenu } from "../site/HeaderLanguageMenu";
 
 import { useWebExhibitionResources } from "../../i18n/WebResources";
@@ -113,10 +114,7 @@ export default function ExternalEditor({ manifest, preset }: { manifest: string;
       }
 
       lastSavedJson.current = JSON.stringify(
-        vault.toPresentation3({
-          id: loaded.id,
-          type: "Manifest",
-        })
+        cleanImageServiceIds(vault.toPresentation3({ id: loaded.id, type: "Manifest" }))
       );
 
       return {
@@ -133,7 +131,7 @@ export default function ExternalEditor({ manifest, preset }: { manifest: string;
   const onVaultSave = useCallback(() => {
     if (manifestData?.ref) {
       console.log("save");
-      const manifest = JSON.stringify(vault.toPresentation3(manifestData.ref as any));
+      const manifest = JSON.stringify(cleanImageServiceIds(vault.toPresentation3(manifestData.ref as any)));
       if (lastSavedJson.current !== manifest) {
         setUnsavedChanges(true);
         setSaved.clear();
@@ -155,7 +153,7 @@ export default function ExternalEditor({ manifest, preset }: { manifest: string;
         return;
       }
 
-      const toSave = vault.toPresentation3(manifestData.ref as any);
+      const toSave = cleanImageServiceIds(vault.toPresentation3(manifestData.ref as any));
       if (!toSave || !(toSave as any).id) return;
       const json = JSON.stringify(toSave);
 

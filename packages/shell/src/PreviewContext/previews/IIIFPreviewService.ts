@@ -1,3 +1,4 @@
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { Vault } from "@iiif/helpers/vault";
 import { Preview, PreviewConfiguration, PreviewHandler } from "../PreviewContext.types";
 import invariant from "tiny-invariant";
@@ -55,7 +56,7 @@ export class IIIFPreviewService implements PreviewHandler {
   }
 
   async createPreview(instanceId: string, resource: { id: string; type: string }, vault: Vault): Promise<Preview> {
-    const manifest = vault.toPresentation3(resource as any);
+    const manifest = cleanImageServiceIds(vault.toPresentation3(resource as any));
     const response = await fetch(this.serviceUrl, {
       method: "POST",
       headers: {
@@ -93,7 +94,7 @@ export class IIIFPreviewService implements PreviewHandler {
     }
 
     const updateUrl = cached.updateLocation;
-    const manifest = vault.toPresentation3(resource as any);
+    const manifest = cleanImageServiceIds(vault.toPresentation3(resource as any));
 
     const response = await fetch(updateUrl, {
       method: "PUT",

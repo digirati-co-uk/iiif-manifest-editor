@@ -40,7 +40,7 @@ export function Collapsible({
   children: ReactNode;
   defaultOpen?: boolean;
   /** Opens the section when it flips to true, e.g. because it holds the selected change. */
-  reveal?: boolean;
+  reveal?: boolean | number;
   className?: string;
   style?: CSSProperties;
   headerClassName?: string;
@@ -50,7 +50,7 @@ export function Collapsible({
   id?: string;
 }) {
   const fold = useContext(FoldContext);
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(fold.tick ? fold.open : defaultOpen);
   const lastTick = useRef(fold.tick);
   useEffect(() => {
     if (fold.tick !== lastTick.current) {

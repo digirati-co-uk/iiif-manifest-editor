@@ -1,7 +1,7 @@
 import { Vault } from "@iiif/helpers/vault";
 import { modifyEntityField } from "@iiif/helpers/vault/actions";
 import { describe, expect, test, vi, afterEach } from "vitest";
-import { changesToUndo, compareDocuments, fetchSource, normalizeDocument, redoActions, undoActions } from "./comparison";
+import { undoDiff, compareDocuments, fetchSource, normalizeDocument, redoActions, undoActions } from "./comparison";
 import { createDiffStore, getDiffStore } from "./store";
 
 const id = "https://example.org/manifest";
@@ -27,7 +27,7 @@ describe("document comparison", () => {
     });
     const before = JSON.stringify(vault.getState());
     const baseline = normalizeDocument(original);
-    const result = compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+    const result = compareDocuments(baseline, vault.toPresentation3(resource));
     expect(result.diff.changes).toEqual([]);
     expect(result.patch).toBe("");
     expect(JSON.stringify(vault.getState())).toBe(before);
@@ -37,17 +37,17 @@ describe("document comparison", () => {
     edited.items.reverse();
     edited.items[1].label.en = ["Updated"];
     const baseline = normalizeDocument(original);
-    const result = compareDocuments(baseline.state, edited, resource);
+    const result = compareDocuments(baseline, edited);
     expect(result.diff.changes.map((change) => change.kind).sort()).toEqual(["reorder", "replace"]);
     expect(result.patch).toContain('"Updated"');
     expect(result.patch).toContain("@@");
-    const unordered = compareDocuments(baseline.state, edited, resource, true);
+    const unordered = compareDocuments(baseline, edited, true);
     expect(unordered.diff.changes).toHaveLength(1);
     expect(unordered.diff.changes[0].resource.id).toBe(`${id}/1`);
   });
   test("avoids misleading patches when root IDs differ", () => {
     const baseline = normalizeDocument({ ...original, id: "https://example.org/other" });
-    const result = compareDocuments(baseline.state, original, resource);
+    const result = compareDocuments(baseline, original);
     expect(result.sameRoot).toBe(false);
     expect(result.patch).toBeNull();
     expect(result.diff.changes.length).toBeGreaterThan(0);
@@ -103,20 +103,20 @@ describe("undo", () => {
   };
   const undoAll = (editedDocument: any) => {
     const baseline = normalizeDocument(original);
-    const first = compareDocuments(baseline.state, editedDocument, resource);
+    const first = compareDocuments(baseline, editedDocument);
     const vault = new Vault();
     vault.loadManifestSync(id, structuredClone(editedDocument));
     for (const change of first.diff.changes) {
-      const current = compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+      const current = compareDocuments(baseline, vault.toPresentation3(resource));
       const target = current.diff.changes.find((candidate) => candidate.id === change.id);
       if (!target) continue;
       vault.batch(() => {
-        for (const action of undoActions(current.current, current.diff, current.diff.changes, target)) {
+        for (const action of undoActions(current.current, undoDiff(current.diff, target))) {
           vault.dispatch(action);
         }
       });
     }
-    return compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+    return compareDocuments(baseline, vault.toPresentation3(resource));
   };
 
   test("reverting each change restores the source", () => {
@@ -133,7 +133,14 @@ describe("undo", () => {
   test("undoing an added resource removes the reference to it as well", () => {
     const result = undoAll(
       edit((document) => {
-        document.items.push({ id: `${id}/3`, type: "Canvas", label: { en: ["Three"] }, width: 1, height: 1, items: [] });
+        document.items.push({
+          id: `${id}/3`,
+          type: "Canvas",
+          label: { en: ["Three"] },
+          width: 1,
+          height: 1,
+          items: [],
+        });
       })
     );
     expect(result.diff.changes).toEqual([]);
@@ -172,14 +179,19 @@ describe("redo", () => {
     const snapshot = JSON.stringify(vault.toPresentation3(resource));
 
     for (const pick of [(c: any) => c.path[0] === "label", (c: any) => c.path.length === 0]) {
-      const current = compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+      const current = compareDocuments(baseline, vault.toPresentation3(resource));
       const change = current.diff.changes.find(pick)!;
-      const ids = changesToUndo(current.diff.changes, change);
-      vault.batch(() => undoActions(current.current, current.diff, current.diff.changes, change).forEach((a) => vault.dispatch(a as any)));
-      const entry = createUndoneEntry("https://example.org/source", current.diff, change, ids);
-      const after = compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+      const edit = undoDiff(current.diff, change);
+      const ids = edit.changes.map((c) => c.id);
+      vault.batch(() =>
+        undoActions(current.current, undoDiff(current.diff, change)).forEach((a) => vault.dispatch(a as any))
+      );
+      const entry = createUndoneEntry("https://example.org/source", edit, change);
+      const after = compareDocuments(baseline, vault.toPresentation3(resource));
       expect(after.diff.changes.some((c) => ids.includes(c.id))).toBe(false);
-      vault.batch(() => redoActions(after.current, JSON.parse(JSON.stringify(entry))).forEach((a) => vault.dispatch(a as any)));
+      vault.batch(() =>
+        redoActions(after.current, JSON.parse(JSON.stringify(entry))).forEach((a) => vault.dispatch(a as any))
+      );
     }
     expect(JSON.stringify(vault.toPresentation3(resource))).toBe(snapshot);
   });
@@ -191,12 +203,79 @@ describe("redo", () => {
     edited.label = { en: ["Changed"] };
     vault.loadManifestSync(id, structuredClone(edited));
     const baseline = normalizeDocument(original);
-    const current = compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+    const current = compareDocuments(baseline, vault.toPresentation3(resource));
     const change = current.diff.changes[0]!;
-    vault.batch(() => undoActions(current.current, current.diff, current.diff.changes, change).forEach((a) => vault.dispatch(a as any)));
-    const entry = createUndoneEntry("u", current.diff, change, changesToUndo(current.diff.changes, change));
+    vault.batch(() =>
+      undoActions(current.current, undoDiff(current.diff, change)).forEach((a) => vault.dispatch(a as any))
+    );
+    const entry = createUndoneEntry("u", undoDiff(current.diff, change), change);
     vault.dispatch(modifyEntityField({ id, type: "Manifest", key: "label", value: { en: ["Edited again"] } }));
-    const now = compareDocuments(baseline.state, vault.toPresentation3(resource), resource);
+    const now = compareDocuments(baseline, vault.toPresentation3(resource));
     expect(() => redoActions(now.current, entry)).toThrow();
   });
+});
+
+test("a nested manifest is not the collection root for unified export", () => {
+  const source = normalizeDocument({ id: id + "/collection", type: "Collection", items: [original] });
+  expect(source.state.entities.Manifest[id]).toBeDefined();
+  expect(compareDocuments(source, original).patch).toBeNull();
+});
+
+test("undo and redo one addition keep the sibling addition and order", () => {
+  const vault = new Vault();
+  const items = [
+    original.items[1],
+    { ...original.items[0], id: id + "/3" },
+    original.items[0],
+    { ...original.items[0], id: id + "/4" },
+  ];
+  vault.loadManifestSync(id, structuredClone({ ...original, items }));
+  const baseline = normalizeDocument(original);
+  const compare = () => compareDocuments(baseline, vault.toPresentation3(resource));
+  const { current, diff } = compare();
+  const edit = undoDiff(
+    diff,
+    diff.changes.find((c) => c.resource.id === id + "/3")!
+  );
+  const ids = () => (vault.toPresentation3(resource) as typeof original).items.map((item) => item.id);
+  vault.batch(() => undoActions(current, edit).forEach((a) => vault.dispatch(a)));
+  expect(ids()).toEqual([id + "/2", id + "/1", id + "/4"]);
+  vault.batch(() =>
+    redoActions(compare().current, { diff: edit, changeIds: edit.changes.map((c) => c.id) }).forEach((a) =>
+      vault.dispatch(a)
+    )
+  );
+  expect(ids()).toEqual(items.map((item) => item.id));
+});
+
+test("undoing a canvas removal restores its painting annotation and image in one action", () => {
+  const canvas = {
+    ...original.items[0],
+    items: [
+      {
+        id: id + "/page",
+        type: "AnnotationPage",
+        items: [
+          {
+            id: id + "/annotation",
+            type: "Annotation",
+            motivation: "painting",
+            target: id + "/1",
+            body: { id: id + "/image.jpg", type: "Image", format: "image/jpeg", width: 100, height: 100 },
+          },
+        ],
+      },
+    ],
+  };
+  const source = normalizeDocument({ ...original, items: [canvas, original.items[1]] });
+  const vault = new Vault();
+  vault.loadManifestSync(id, structuredClone({ ...original, items: original.items.slice(1) }));
+  const compare = () => compareDocuments(source, vault.toPresentation3(resource));
+  const { current, diff } = compare();
+  const edit = undoDiff(
+    diff,
+    diff.changes.find((c) => c.resource.id === canvas.id)!
+  );
+  vault.batch(() => undoActions(current, edit).forEach((a) => vault.dispatch(a)));
+  expect(compare().diff.changes).toEqual([]);
 });

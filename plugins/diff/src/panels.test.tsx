@@ -13,6 +13,7 @@ const host = vi.hoisted(() => ({
     leftPanel: { open: true, current: "@manifest-editor/diff/sidebar" },
     rightPanel: { open: true },
   },
+  leftPanel: { close: vi.fn() },
   centerPanel: { open: vi.fn(), popStack: vi.fn() },
   rightPanel: { open: vi.fn(), close: vi.fn() },
   edit: vi.fn(),
@@ -20,7 +21,12 @@ const host = vi.hoisted(() => ({
 }));
 vi.mock("@manifest-editor/shell", () => ({
   useAppResource: () => host.resource,
-  useLayoutActions: () => ({ centerPanel: host.centerPanel, rightPanel: host.rightPanel, edit: host.edit }),
+  useLayoutActions: () => ({
+    leftPanel: host.leftPanel,
+    centerPanel: host.centerPanel,
+    rightPanel: host.rightPanel,
+    edit: host.edit,
+  }),
   useLayoutState: () => host.layout,
 }));
 vi.mock("@manifest-editor/components", () => ({
@@ -82,7 +88,10 @@ test("opening the Diff sidebar loads the document ID automatically", async () =>
 });
 
 test("an unresolvable source fails silently and leaves the URL field available", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 404 })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("nope", { status: 404 }))
+  );
   const vault = new Vault();
   vault.loadManifestSync(host.resource.id, structuredClone(original));
   await render(
@@ -101,7 +110,10 @@ test("an unresolvable source fails silently and leaves the URL field available",
 });
 
 test("a manual load reports failures", async () => {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response("nope", { status: 404 })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("nope", { status: 404 }))
+  );
   const store = getDiffStore(new Vault(), "https://example.org/other");
   await store.getState().load();
   expect(store.getState().error).toContain("404");
@@ -185,7 +197,10 @@ test("reordering lists the items that moved rather than the whole array", async 
         id: host.resource.id,
         type: "Manifest",
         key: "items",
-        value: ["8", "1", "2", "3", "4", "5", "6", "7"].map((n) => ({ id: `https://example.org/canvas/${n}`, type: "Canvas" })),
+        value: ["8", "1", "2", "3", "4", "5", "6", "7"].map((n) => ({
+          id: `https://example.org/canvas/${n}`,
+          type: "Canvas",
+        })),
       })
     )
   );
@@ -213,7 +228,7 @@ test("the sidebar is left alone when it was already closed", async () => {
   expect(host.rightPanel.open).not.toHaveBeenCalled();
 });
 
-test("Open edits the changed resource in the right sidebar", async () => {
+test("Open leaves Diff and asks the host to edit the selected resource", async () => {
   const vault = new Vault();
   vault.loadManifestSync(host.resource.id, structuredClone(original));
   const store = getDiffStore(vault, host.resource.id);
@@ -226,10 +241,11 @@ test("Open edits the changed resource in the right sidebar", async () => {
   );
   const open = [...container.querySelectorAll("button")].find((button) => button.textContent?.includes("Open"))!;
   await act(async () => open.click());
+  expect(host.leftPanel.close).not.toHaveBeenCalled();
   expect(host.edit).toHaveBeenCalledWith(
     { id: "https://example.org/canvas", type: "Canvas" },
     undefined,
-    expect.objectContaining({ forceOpen: true })
+    expect.objectContaining({ forceOpen: true, openInEditor: true, field: { path: "/label/en", language: "en" } })
   );
 });
 
@@ -259,4 +275,190 @@ test("an undone change can be redone, and survives a reload via localStorage", a
   expect((vault.toPresentation3(host.resource) as any).items[0].label).toEqual({ en: ["Edited"] });
   expect(find("Redo")).toBeUndefined();
   expect(localStorage.getItem(`manifest-editor:diff:undone:${host.resource.id}`)).toBeNull();
+});
+
+test("snapshot baseline is reusable after reload and remains independent of live edits", async () => {
+  const vault = new Vault();
+  vault.loadManifestSync(host.resource.id, structuredClone(original));
+  await render(
+    vault,
+    <>
+      {leftPanels[0].render(undefined, {} as any, {} as any)}
+      {centerPanels[0].render(undefined, {} as any, {} as any)}
+    </>
+  );
+  const button = [...container.querySelectorAll("button")].find((b) => b.textContent === "Use current as baseline")!;
+  await act(async () => button.click());
+  expect(container.textContent).toContain("No differences");
+  await act(async () =>
+    vault.dispatch(modifyEntityField({ ...host.resource, key: "label", value: { en: ["New title"] } }))
+  );
+  expect(container.textContent).toContain("New title");
+  const store = createDiffStore(host.resource.id);
+  store.getState().useSaved();
+  expect(store.getState().source?.state.entities.Manifest[host.resource.id].label).toEqual(original.label);
+  store.getState().forgetSaved();
+  expect(createDiffStore(host.resource.id).getState().saved).toBeUndefined();
+});
+
+test("filtering and cycling changes reveals a folded row and leaves Unified", async () => {
+  const vault = new Vault();
+  const items = Array.from({ length: 26 }, (_, i) => ({ ...original.items[0], id: host.resource.id + "/canvas/" + i }));
+  vault.loadManifestSync(host.resource.id, structuredClone({ ...original, items }));
+  const store = getDiffStore(vault, host.resource.id);
+  store.getState().setBaseline({ ...original, items: items.map((item) => ({ ...item, label: { en: ["Old"] } })) });
+  await render(
+    vault,
+    <>
+      {leftPanels[0].render(undefined, {} as any, {} as any)}
+      <main>{centerPanels[0].render(undefined, {} as any, {} as any)}</main>
+    </>
+  );
+  const click = async (text: string) =>
+    act(async () => [...container.querySelectorAll("button")].find((b) => b.textContent === text)!.click());
+  await click("Collapse all");
+  await click("Expand all");
+  expect(container.querySelector("main")?.textContent?.match(/Old/g)).toHaveLength(26);
+  await click("Unified");
+  const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "canvas/2");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  expect(container.textContent).toContain("7 matches");
+  await click("Next");
+  expect(store.getState().view).toBe("changes");
+  expect(container.textContent).toContain("1 of 7");
+  await click("Previous");
+  expect(container.textContent).toContain("7 of 7");
+  await click("Clear");
+  expect(container.textContent).toContain("of 26");
+});
+
+test("reloading a republished URL hides redo history from the old baseline", async () => {
+  const vault = new Vault();
+  vault.loadManifestSync(host.resource.id, structuredClone({ ...original, label: { en: ["Editor"] } }));
+  const store = getDiffStore(vault, host.resource.id);
+  let published = original;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(JSON.stringify(published)))
+  );
+  await store.getState().load();
+  await render(vault, centerPanels[0].render(undefined, {} as any, {} as any));
+  const undo = [...container.querySelectorAll("button")].find((b) => b.textContent === "Undo")!;
+  await act(async () => undo.click());
+  expect(container.textContent).toContain("Redo");
+  await act(async () => store.getState().load());
+  expect(container.textContent).toContain("Redo");
+  published = { ...original, label: { en: ["Republished"] } };
+  await act(async () => store.getState().load());
+  expect(container.textContent).not.toContain("Redo");
+  expect(container.textContent).toContain("Republished");
+});
+
+test("both panels share one export per edit and pasted JSON stays local", async () => {
+  const vault = new Vault();
+  vault.loadManifestSync(host.resource.id, structuredClone(original));
+  const exported = vi.spyOn(vault, "toPresentation3");
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  await render(
+    vault,
+    <>
+      {leftPanels[0].render(undefined, {} as any, {} as any)}
+      {centerPanels[0].render(undefined, {} as any, {} as any)}
+    </>
+  );
+  expect(exported).not.toHaveBeenCalled();
+  const paste = new Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(paste, "clipboardData", { value: { getData: () => JSON.stringify(original) } });
+  await act(async () => {
+    container.querySelector("input")!.dispatchEvent(paste);
+  });
+  expect(fetch).not.toHaveBeenCalled();
+  expect(container.textContent).toContain("Pasted JSON");
+  expect(exported).toHaveBeenCalledTimes(1);
+  await act(async () =>
+    vault.dispatch(modifyEntityField({ ...host.resource, key: "label", value: { en: ["New title"] } }))
+  );
+  expect(exported).toHaveBeenCalledTimes(2);
+  expect(container.textContent).toContain("New title");
+});
+
+test("repeated fields fold together while unrelated edits, individual actions and the patch stay intact", async () => {
+  const vault = new Vault();
+  const items = Array.from({ length: 6 }, (_, i) => ({
+    ...original.items[0],
+    id: host.resource.id + "/canvas/" + i,
+    label: { en: ["New " + i] },
+  }));
+  vault.loadManifestSync(host.resource.id, structuredClone({ ...original, items }));
+  const store = getDiffStore(vault, host.resource.id);
+  store.getState().setBaseline({
+    ...original,
+    items: items.map((item, i) => ({
+      ...item,
+      label: { en: ["Old " + i] },
+      width: i === 0 ? 200 : item.width,
+    })),
+  });
+  await render(
+    vault,
+    <>
+      {leftPanels[0].render(undefined, {} as any, {} as any)}
+      <main>{centerPanels[0].render(undefined, {} as any, {} as any)}</main>
+    </>
+  );
+  const main = container.querySelector("main")!;
+  const find = (parent: Element, text: string) =>
+    [...parent.querySelectorAll("button")].find((b) => b.textContent?.includes(text))!;
+  const toggle = container.querySelector<HTMLInputElement>("aside label input[type=checkbox]")!;
+  expect(toggle.parentElement?.textContent).toContain("Group repeats");
+  expect(find(main, "× 6").getAttribute("aria-expanded")).toBe("false");
+  expect(main.textContent).toContain("width");
+  expect(main.textContent).not.toContain("Old 3");
+  await act(async () => find(main, "× 6").click());
+  expect(main.textContent).toContain("Old 3");
+  const row = find(main, "canvas/3").closest("section")!;
+  await act(async () => find(row, "Open").click());
+  expect(host.edit).toHaveBeenCalledWith(
+    { type: "Canvas", id: items[3].id },
+    undefined,
+    expect.objectContaining({ forceOpen: true, openInEditor: true, field: { path: "/label/en", language: "en" } })
+  );
+  await act(async () => find(main, "Unified").click());
+  const patch = main.querySelector("pre")!.textContent;
+  await act(async () => toggle.click());
+  expect(main.querySelector("pre")!.textContent).toBe(patch);
+  await act(async () => find(main, "Changes").click());
+  expect(main.textContent).not.toContain("× 6");
+  expect(main.textContent).toContain("Old 3");
+  await act(async () => toggle.click());
+  await act(async () => find(main, "× 6").click());
+  await act(async () => find(find(main, "canvas/3").closest("section")!, "Undo").click());
+  expect(main.textContent).toContain("× 5");
+  expect(main.textContent).toContain("New 4");
+  expect(main.textContent).not.toContain("New 3");
+  expect(main.textContent).toContain("width");
+  await act(async () => find(main, "Redo").click());
+  expect(main.textContent).toContain("× 6");
+  expect(main.textContent).toContain("New 3");
+});
+
+test("Open identifies a single edited metadata row without requesting a new row", async () => {
+  const vault = new Vault();
+  const row = (value: string) => ({ label: { en: ["Field"] }, value: { en: [value] } });
+  vault.loadManifestSync(host.resource.id, { ...structuredClone(original), metadata: [row("First"), row("Updated")] });
+  getDiffStore(vault, host.resource.id)
+    .getState()
+    .setBaseline({ ...original, metadata: [row("First"), row("Before")] });
+  await render(vault, centerPanels[0].render(undefined, {} as any, {} as any));
+  const open = [...container.querySelectorAll("button")].find((b) => b.textContent === "Open")!;
+  await act(async () => open.click());
+  expect(host.edit).toHaveBeenCalledWith(
+    host.resource,
+    undefined,
+    expect.objectContaining({ field: { path: "/metadata/1" } })
+  );
 });

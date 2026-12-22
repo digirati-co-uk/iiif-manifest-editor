@@ -1,11 +1,12 @@
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { useAppResource } from "@manifest-editor/shell";
 import type { ResourceChange } from "@iiif/helpers/diff";
 import { useCallback, useMemo, type ButtonHTMLAttributes, type ReactNode, type SVGProps } from "react";
 import { useVault, useVaultSelector } from "react-iiif-vault";
 import { useStore } from "zustand";
-import { changesToUndo, compareDocuments, redoActions, undoActions } from "./comparison";
+import { undoDiff, compareDocuments, redoActions, undoActions } from "./comparison";
 import { createUndoneEntry, type UndoneEntry } from "./undone";
-import { getDiffStore } from "./store";
+import { getDiffStore, type Source } from "./store";
 
 export const DIFF_SIDEBAR = "@manifest-editor/diff/sidebar";
 export const DIFF_MAIN = "@manifest-editor/diff/main";
@@ -16,42 +17,45 @@ const noChanges: ResourceChange[] = [];
 export const GUTTER = 20;
 export const CHEVRON = 20; // 12px chevron + 8px gap
 
-
 export function useDiffStore() {
   const resource = useAppResource();
   const vault = useVault();
   return useMemo(() => getDiffStore(vault, resource.id), [vault, resource.id]);
 }
 
+// Both panels subscribe to the same immutable entity tree. Share one comparison per revision.
+const cache = new WeakMap<
+  Source,
+  { entities: object; ignoreOrder: boolean; result: ReturnType<typeof compareDocuments> }
+>();
+
 export function useDiff() {
   const resource = useAppResource();
   const store = useDiffStore();
   const state = useStore(store);
-  // Recompute on nested resource edits as well as edits to the root.
-  const document = useVaultSelector(
-    (_state, vault) => JSON.stringify(vault.toPresentation3({ id: resource.id, type: resource.type } as any)),
-    [resource.id, resource.type]
+  const vault = useVault();
+  const exportCurrent = useCallback(
+    () => cleanImageServiceIds(vault.toPresentation3({ id: resource.id, type: resource.type } as any)),
+    [vault, resource.id, resource.type]
   );
+  const entities = useVaultSelector((snapshot) => (state.source ? snapshot.iiif.entities : undefined), [state.source]);
   const comparison = useMemo(() => {
-    if (!state.source) return undefined;
+    if (!state.source || !entities) return undefined;
     try {
-      return {
-        ...compareDocuments(
-          state.source.state,
-          JSON.parse(document),
-          { id: resource.id, type: resource.type },
-          state.ignoreOrder
-        ),
-        error: undefined,
-      };
+      const previous = cache.get(state.source);
+      if (previous && previous.entities === entities && previous.ignoreOrder === state.ignoreOrder) {
+        return { ...previous.result, error: undefined };
+      }
+      const result = compareDocuments(state.source, exportCurrent(), state.ignoreOrder);
+      cache.set(state.source, { entities, ignoreOrder: state.ignoreOrder, result });
+      return { ...result, error: undefined };
     } catch (error) {
       return { error: error instanceof Error ? error.message : "Unable to compare these resources." };
     }
-  }, [document, resource.id, resource.type, state.source, state.ignoreOrder]);
+  }, [entities, exportCurrent, state.source, state.ignoreOrder]);
   const changes = comparison && "diff" in comparison ? comparison.diff.changes : noChanges;
   const patch = comparison && "patch" in comparison ? comparison.patch : null;
   const sameRoot = comparison && "sameRoot" in comparison ? comparison.sameRoot : true;
-  const vault = useVault();
   const apply = useCallback(
     (actions: ReturnType<typeof undoActions>) =>
       vault.batch(() => {
@@ -65,9 +69,10 @@ export function useDiff() {
       if (!comparison || !("current" in comparison) || !state.source) return;
       try {
         const { diff } = comparison;
-        const actions = undoActions(comparison.current, diff, diff.changes, change);
+        const edit = undoDiff(diff, change);
+        const actions = undoActions(comparison.current, edit);
         apply(actions);
-        store.getState().addUndone(createUndoneEntry(state.source.url, diff, change, changesToUndo(diff.changes, change)));
+        store.getState().addUndone(createUndoneEntry(state.source.url, edit, change, state.source.version));
         store.getState().update({ notice: undefined });
       } catch {
         // The diff checks that the editor still holds the value it was computed from before touching anything.
@@ -84,17 +89,21 @@ export function useDiff() {
         store.getState().removeUndone(entry.id);
         store.getState().update({ notice: undefined });
       } catch {
-        store.getState().update({ notice: "This change could not be redone because that part of the document has been edited since." });
+        store.getState().update({
+          notice: "This change could not be redone because that part of the document has been edited since.",
+        });
       }
     },
     [comparison, apply, store]
   );
   // Only entries made against the source currently loaded are meaningful.
   const undone = useMemo(
-    () => state.undone.filter((entry) => entry.sourceUrl === state.source?.url),
-    [state.undone, state.source?.url]
+    () =>
+      state.undone.filter((entry) => entry.sourceUrl === state.source?.url && entry.version === state.source?.version),
+    [state.undone, state.source]
   );
-  return { ...state, comparison, changes, patch, sameRoot, undo, redo, undone };
+  const grouping = useMemo(() => groupChanges(changes, state.groupRepeats), [changes, state.groupRepeats]);
+  return { ...state, ...grouping, exportCurrent, comparison, changes, patch, sameRoot, undo, redo, undone };
 }
 
 export type ChangeKind = ResourceChange["kind"];
@@ -112,15 +121,51 @@ export function countKinds(changes: ResourceChange[]) {
   return counts;
 }
 
-export function groupByResource(changes: ResourceChange[]) {
-  const groups = new Map<string, ResourceChange[]>();
-  for (const change of changes) {
-    const key = `${change.resource.type} ${change.resource.id}`;
+const repeatThreshold = 5;
+
+// Group by the operation, never by the values. Individual rows retain the full diff and identity.
+export function groupChanges(changes: ResourceChange[], groupRepeats: boolean) {
+  const counts = new Map<string, number>();
+  const keys = changes.map(({ resource, kind, path }) => {
+    if (!path.length) return;
+    const key = JSON.stringify([resource.type, kind, path]);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    return key;
+  });
+  const groups = new Map<string, { key: string; repeated: boolean; rows: ResourceChange[] }>();
+  let hasRepeats = false;
+  changes.forEach((change, index) => {
+    const pattern = keys[index];
+    const eligible = pattern !== undefined && counts.get(pattern)! >= repeatThreshold;
+    if (eligible) hasRepeats = true;
+    const repeated = groupRepeats && eligible;
+    const key = repeated ? pattern : JSON.stringify([change.resource.type, change.resource.id]);
     const group = groups.get(key);
-    if (group) group.push(change);
-    else groups.set(key, [change]);
-  }
-  return [...groups.values()];
+    if (group) group.rows.push(change);
+    else groups.set(key, { key, repeated, rows: [change] });
+  });
+  return { groups: [...groups.values()], hasRepeats };
+}
+
+export function RepeatTitle({ change, count }: { change: ResourceChange; count: number }) {
+  return (
+    <>
+      <KindBadge kind={change.kind} />
+      <span className="shrink-0 font-semibold text-gray-800">{change.resource.type}</span>
+      <ChangePath path={change.path} className="flex-1 text-start" />
+      <span className="shrink-0 tabular-nums text-gray-600">× {count}</span>
+    </>
+  );
+}
+
+export function ChangeLabel({ change, repeated }: { change: ResourceChange; repeated: boolean }) {
+  return repeated ? (
+    <span className="min-w-0 truncate font-mono text-xs text-gray-700" title={change.resource.id}>
+      {shortId(change.resource.id)}
+    </span>
+  ) : (
+    <ChangePath path={change.path} className="flex-1 text-sm" />
+  );
 }
 
 /** The tail of an ID is what distinguishes resources; the full ID is available as a tooltip. */
@@ -222,38 +267,20 @@ export function OpenIcon(props: SVGProps<SVGSVGElement>) {
 
 export function DiffIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      width="1em"
-      height="1em"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M5 3v12a4 4 0 0 0 4 4h4M5 3 2 6m3-3 3 3M19 21V9a4 4 0 0 0-4-4h-4m8 16-3-3m3 3 3-3" />
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path
+        fillRule="evenodd"
+        d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H5Z"
+      />
+      <path d="M11 6h2v3h3v2h-3v3h-2v-3H8V9h3zM8 16h8v2H8z" />
     </svg>
   );
 }
 
 export function ReloadIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      width="1em"
-      height="1em"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12 3a9 9 0 1 0 8.94 10h-2.02a7 7 0 1 1-2-5.97L14 10h7V3l-2.65 2.65A8.97 8.97 0 0 0 12 3Z" />
     </svg>
   );
 }

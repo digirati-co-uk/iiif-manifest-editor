@@ -1,3 +1,4 @@
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { useEffect, useState } from "react";
 import type { EditorRuntime } from "../../../../../packages/manifest-editor/src/remote/loader";
 import type { Config } from "@manifest-editor/shell";
@@ -108,7 +109,7 @@ export function createDemo(
                     <button
                       type="button"
                       className="remote-demo-button"
-                      onClick={() => onExport(vault.toPresentation3(resource))}
+                      onClick={() => onExport(cleanImageServiceIds(vault.toPresentation3(resource)))}
                     >
                       Inspect JSON
                     </button>

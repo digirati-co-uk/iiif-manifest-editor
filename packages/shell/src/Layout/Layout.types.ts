@@ -1,3 +1,4 @@
+import type { EditorField } from "./reveal-editor-field";
 import type { Vault } from "@iiif/helpers/vault";
 import type { Reference, SpecificResource } from "@iiif/presentation-3";
 import type { CreatableResource } from "@manifest-editor/creator-api";
@@ -38,6 +39,17 @@ export interface LayoutState {
   modal: PanelState;
 }
 
+export interface EditOptions {
+  field?: EditorField;
+  reset?: boolean;
+  property?: string;
+  stacked?: boolean | undefined;
+  selectedTab?: string;
+  forceOpen?: boolean;
+  /** Leave the current tool and open the preset's editor for this resource. */
+  openInEditor?: boolean;
+}
+
 export interface LayoutActions {
   stack(id: string, state?: any): void;
   stack(args: { id: string; state?: any }): void;
@@ -58,13 +70,7 @@ export interface LayoutActions {
   edit(
     resource: Reference | SpecificResource,
     context?: Omit<EditableResource, "resource">,
-    options?: {
-      reset?: boolean;
-      property?: string;
-      stacked?: boolean | undefined;
-      selectedTab?: string;
-      forceOpen?: boolean;
-    }
+    options?: EditOptions
   ): void;
   create(resource: CreatableResource): Promise<any>;
 

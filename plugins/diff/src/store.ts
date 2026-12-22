@@ -1,20 +1,40 @@
-import type { DiffState, ResourceIdentity } from "@iiif/helpers/diff";
+import { normalizeDocument, fetchSource } from "./comparison";
 import { createStore } from "zustand/vanilla";
 import { loadUndone, saveUndone, type UndoneEntry } from "./undone";
 
 export type DiffView = "changes" | "visual" | "unified";
 
+export type Source = ReturnType<typeof normalizeDocument> & { url: string; version?: string; name?: string };
+
 export function createDiffStore(initialUrl: string) {
+  const key = `manifest-editor:diff:baseline:${initialUrl}`;
+  let saved: Source | undefined;
+  try {
+    const raw = globalThis.localStorage?.getItem(key);
+    if (raw) {
+      const { document, url, name } = JSON.parse(raw);
+      if (typeof name === "string" && url.startsWith("snapshot:"))
+        saved = { ...normalizeDocument(document), url, name };
+    }
+  } catch {
+    // Corrupt or unavailable browser storage should not prevent URL comparisons.
+  }
   let request: AbortController | undefined;
   let autoloaded = false;
   return createStore<{
     url: string;
-    source?: { state: DiffState; resource: ResourceIdentity; url: string; document?: unknown };
+    source?: Source;
+    saved?: Source;
+    setBaseline: (document: unknown, name?: string) => void;
+    useSaved: () => void;
+    forgetSaved: () => void;
     loading: boolean;
     error?: string;
     selected?: string;
+    selectionTick: number;
     /** Feedback from the last undo, when it could not be applied. */
     notice?: string;
+    groupRepeats: boolean;
     ignoreOrder: boolean;
     view: DiffView;
     /** Changes undone in this document, persisted so they can be redone after a reload. */
@@ -22,7 +42,16 @@ export function createDiffStore(initialUrl: string) {
     addUndone: (entry: UndoneEntry) => void;
     removeUndone: (id: string) => void;
     update: (
-      value: Partial<{ url: string; selected: string; notice: string | undefined; ignoreOrder: boolean; view: DiffView }>
+      value: Partial<{
+        url: string;
+        error: string | undefined;
+        selected: string;
+        selectionTick: number;
+        notice: string | undefined;
+        groupRepeats: boolean;
+        ignoreOrder: boolean;
+        view: DiffView;
+      }>
     ) => void;
     /** Fetch the source. Silent loads never surface an error: an unresolvable source just stays unloaded. */
     load: (options?: { silent?: boolean }) => Promise<void>;
@@ -31,7 +60,40 @@ export function createDiffStore(initialUrl: string) {
     cancel: () => void;
   }>((set, get) => ({
     url: initialUrl,
+    selectionTick: 0,
+    saved,
+    setBaseline: (document, name) => {
+      get().cancel();
+      const now = new Date();
+      const url = "snapshot:" + now.toISOString();
+      try {
+        const source = { ...normalizeDocument(document), url, name: name || "Snapshot · " + now.toLocaleString() };
+        let notice;
+        try {
+          localStorage.setItem(key, JSON.stringify({ document, url, name: source.name }));
+        } catch {
+          notice = "Browser storage unavailable or full. This baseline is available for this session only.";
+        }
+        set({ saved: source, source, selected: undefined, error: undefined, notice });
+      } catch (error) {
+        set({ error: error instanceof Error ? error.message : "Unable to read baseline." });
+      }
+    },
+    useSaved: () => {
+      get().cancel();
+      set({ source: get().saved, selected: undefined, error: undefined, notice: undefined });
+    },
+    forgetSaved: () => {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        set({ error: "Unable to remove the saved baseline." });
+        return;
+      }
+      set({ saved: undefined, source: get().source === get().saved ? undefined : get().source });
+    },
     loading: false,
+    groupRepeats: true,
     ignoreOrder: false,
     view: "changes",
     undone: loadUndone(initialUrl),
@@ -64,12 +126,11 @@ export function createDiffStore(initialUrl: string) {
       const controller = new AbortController();
       request = controller;
       const url = get().url.trim();
-      // Keep the previous source visible during a silent attempt so a failed reload changes nothing.
-      set({ loading: true, error: undefined, ...(silent ? {} : { source: undefined, selected: undefined }) });
+      // Keep the last successful comparison visible while loading a replacement.
+      set({ loading: true, error: undefined, notice: undefined });
       try {
-        const { fetchSource } = await import("./comparison");
         const source = await fetchSource(url, controller.signal);
-        if (request === controller) set({ source: { ...source, url }, loading: false });
+        if (request === controller) set({ source: { ...source, url }, selected: undefined, loading: false });
       } catch (error) {
         if (request === controller) {
           set({

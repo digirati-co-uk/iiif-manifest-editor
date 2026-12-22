@@ -238,7 +238,7 @@ test("focuses a slide's rich text when selected in its preview", async ({ page }
   await expect(page.getByRole("tab", { name: "Text content", exact: true })).toHaveAttribute("aria-selected", "true");
   const summary = page.getByRole("tabpanel", { name: "Text content" }).locator("[contenteditable=true]");
   await expect(summary).toBeFocused();
-  await expect(page.locator(".exhibition-preview-field-ring")).toBeVisible();
+  await expect(page.locator(".manifest-editor-field-ring")).toBeVisible();
   // The whole value is selected, ready to be replaced or clicked into.
   await expect.poll(() => page.evaluate(() => getSelection()?.toString().trim().length || 0)).toBeGreaterThan(20);
 });

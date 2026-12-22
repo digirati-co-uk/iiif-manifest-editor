@@ -1,3 +1,4 @@
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { useEditorI18n, useTranslations } from "@manifest-editor/i18n";
 import { DownloadButton } from "@manifest-editor/components";
 import { CloseIcon } from "@manifest-editor/ui/icons/CloseIcon";
@@ -60,7 +61,7 @@ export function PreviewButton({
               if (config.export && config.export.version === 2) {
                 return JSON.stringify(vault.toPresentation2(resource as any), null, 2);
               }
-              return JSON.stringify(vault.toPresentation3(resource as any), null, 2);
+              return JSON.stringify(cleanImageServiceIds(vault.toPresentation3(resource as any)), null, 2);
             }}
           />
         </div>

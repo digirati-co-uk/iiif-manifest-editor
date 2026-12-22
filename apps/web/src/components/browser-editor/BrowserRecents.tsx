@@ -1,5 +1,6 @@
 "use client";
 
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { useTranslations } from "@manifest-editor/i18n";
 
 import { Vault } from "@iiif/helpers";
@@ -106,7 +107,7 @@ function ProjectContextualMenu({ id }: { id: string }) {
       const vault = new Vault();
       vault.getStore().setState({ iiif: project.vaultData as any });
       const item = vault.get(project.resource);
-      const manifestJson = vault.toPresentation3(item);
+      const manifestJson = cleanImageServiceIds(vault.toPresentation3(item));
       const fullData = JSON.stringify(manifestJson, null, 2);
       // Do download
       const blob = new Blob([fullData], { type: "application/json" });

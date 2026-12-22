@@ -10,7 +10,8 @@ import {
   CheckCircleIcon,
   countKinds,
   DiffIcon,
-  groupByResource,
+  RepeatTitle,
+  ChangeLabel,
   KindBadge,
   KindDot,
   kindMeta,
@@ -72,6 +73,7 @@ const hairline = "1px solid #f3f4f6";
 const rule = "1px solid #e5e7eb";
 
 function ChangeRow({
+  repeated,
   change,
   view,
   selected,
@@ -81,9 +83,10 @@ function ChangeRow({
   onUndo,
   onOpen,
 }: {
+  repeated: boolean;
   change: ResourceChange;
   view: DiffView;
-  selected: boolean;
+  selected: number;
   defaultOpen: boolean;
   first: boolean;
   canOpen: boolean;
@@ -96,11 +99,7 @@ function ChangeRow({
   }, [selected]);
   const lists = referenceLists(change);
   return (
-    <div
-      ref={ref}
-      className={selected ? "bg-me-50/60" : ""}
-      style={{ borderTop: first ? undefined : hairline }}
-    >
+    <div ref={ref} className={selected ? "bg-me-50/60" : ""} style={{ borderTop: first ? undefined : hairline }}>
       <Collapsible
         defaultOpen={defaultOpen}
         reveal={selected}
@@ -110,18 +109,22 @@ function ChangeRow({
         title={
           <>
             <KindBadge kind={change.kind} />
-            <ChangePath path={change.path} className="text-sm" />
+            <ChangeLabel change={change} repeated={repeated} />
             {lists && <span className="text-xs text-gray-400">{lists.after.length} items</span>}
           </>
         }
         actions={
           <span className="flex shrink-0 items-center gap-1.5">
             {canOpen && (
-              <PillButton icon={<OpenIcon />} onClick={() => onOpen(change)} title="Edit this resource in the sidebar">
+              <PillButton icon={<OpenIcon />} onClick={() => onOpen(change)} title="Open this resource in the editor">
                 Open
               </PillButton>
             )}
-            <PillButton icon={<UndoIcon />} onClick={() => onUndo(change)} title="Restore the source value in the editor">
+            <PillButton
+              icon={<UndoIcon />}
+              onClick={() => onUndo(change)}
+              title="Restore the source value in the editor"
+            >
               Undo
             </PillButton>
           </span>
@@ -141,20 +144,24 @@ function ChangeRow({
   );
 }
 
-function ResourceSection({
+function ChangeSection({
+  repeated,
   group,
   view,
   selected,
+  selectionTick,
   defaultOpen,
   canOpen,
   onUndo,
   onOpen,
 }: {
+  repeated: boolean;
   group: ResourceChange[];
   view: DiffView;
   selected?: string;
+  selectionTick: number;
   defaultOpen: boolean;
-  canOpen: boolean;
+  canOpen: (change: ResourceChange) => boolean;
   onUndo: (change: ResourceChange) => void;
   onOpen: (change: ResourceChange) => void;
 }) {
@@ -162,27 +169,31 @@ function ResourceSection({
   const counts = useMemo(() => countKinds(group), [group]);
   return (
     <Collapsible
-      className=""
-      reveal={group.some((change) => change.id === selected)}
+      defaultOpen={!repeated}
+      reveal={group.some((change) => change.id === selected) && selectionTick}
       headerClassName="sticky top-0 z-10 bg-gray-50/95 backdrop-blur"
       headerStyle={{ padding: `8px ${GUTTER}px`, borderBottom: rule }}
       title={
-        <>
-          <span className="text-sm font-semibold text-gray-900">{resource.type}</span>
-          <span className="min-w-0 truncate font-mono text-xs text-gray-500" title={resource.id}>
-            {shortId(resource.id)}
-          </span>
-          <span className="ml-auto flex shrink-0 items-center gap-2.5 text-xs text-gray-500">
-            {(Object.keys(kindMeta) as ChangeKind[])
-              .filter((kind) => counts[kind])
-              .map((kind) => (
-                <span key={kind} className="flex items-center gap-1" title={kindMeta[kind].label}>
-                  <KindDot kind={kind} />
-                  <span className="tabular-nums">{counts[kind]}</span>
-                </span>
-              ))}
-          </span>
-        </>
+        repeated ? (
+          <RepeatTitle change={group[0]!} count={group.length} />
+        ) : (
+          <>
+            <span className="text-sm font-semibold text-gray-900">{resource.type}</span>
+            <span className="min-w-0 truncate font-mono text-xs text-gray-500" title={resource.id}>
+              {shortId(resource.id)}
+            </span>
+            <span className="ml-auto flex shrink-0 items-center gap-2.5 text-xs text-gray-500">
+              {(Object.keys(kindMeta) as ChangeKind[])
+                .filter((kind) => counts[kind])
+                .map((kind) => (
+                  <span key={kind} className="flex items-center gap-1" title={kindMeta[kind].label}>
+                    <KindDot kind={kind} />
+                    <span className="tabular-nums">{counts[kind]}</span>
+                  </span>
+                ))}
+            </span>
+          </>
+        )
       }
     >
       <div style={{ borderBottom: rule }}>
@@ -192,9 +203,10 @@ function ResourceSection({
             change={change}
             view={view}
             first={index === 0}
-            selected={change.id === selected}
+            selected={change.id === selected ? selectionTick : 0}
             defaultOpen={defaultOpen}
-            canOpen={canOpen}
+            repeated={repeated}
+            canOpen={canOpen(change)}
             onUndo={onUndo}
             onOpen={onOpen}
           />
@@ -308,6 +320,35 @@ function FoldButton({ onFold }: { onFold: (open: boolean) => void }) {
   );
 }
 
+function fieldForChange({ path, before, after }: ResourceChange) {
+  const [property, segment, language] = path;
+  if (!property) return undefined;
+  // Metadata arrays are atomic diffs. Point to a row only when one current row is unambiguous.
+  if (property === "metadata" && !segment && after.exists && Array.isArray(after.value)) {
+    const previous = before.exists && Array.isArray(before.value) ? before.value : [];
+    const current = after.value;
+    if (current.length === previous.length || current.length === previous.length + 1) {
+      const index = current.findIndex((row, i) => JSON.stringify(row) !== JSON.stringify(previous[i]));
+      if (
+        index >= 0 &&
+        JSON.stringify(current.slice(index + 1)) ===
+          JSON.stringify(previous.slice(index + 1 + previous.length - current.length))
+      ) {
+        return { path: "/metadata/" + index };
+      }
+    }
+  }
+  return {
+    path: "/" + path.join("/"),
+    language:
+      property === "label" || property === "summary"
+        ? segment
+        : property === "requiredStatement"
+          ? language
+          : undefined,
+  };
+}
+
 /** A full screen rather than a card: the page header, then one continuous document of collapsible sections. */
 export function DiffMain() {
   const state = useDiff();
@@ -317,9 +358,10 @@ export function DiffMain() {
   const { changes, patch } = state;
   // A stored "unified" preference falls back when this comparison cannot export a patch.
   const view: DiffView = patch === null && state.view === "unified" ? "changes" : state.view;
-  const groups = useMemo(() => groupByResource(changes), [changes]);
-  const openResource = (change: ResourceChange) =>
-    actions.edit({ id: change.resource.id, type: change.resource.type }, undefined, { forceOpen: true });
+  const openResource = (change: ResourceChange) => {
+    const options = { forceOpen: true, openInEditor: true, field: fieldForChange(change) };
+    actions.edit(change.resource, undefined, options);
+  };
   const data = useMemo(
     () => ({
       source: state.source?.state,
@@ -344,8 +386,11 @@ export function DiffMain() {
               canUnify={patch !== null}
               onChange={(next) => state.update({ view: next })}
             />
-            <span className="min-w-0 flex-1 truncate text-xs text-gray-500" title={state.source.url}>
-              Source <span aria-hidden="true">→</span> Current editor
+            <span
+              className="min-w-0 flex-1 truncate text-xs text-gray-500"
+              title={state.source.name || state.source.url}
+            >
+              {state.source.name || "Source"} <span aria-hidden="true">→</span> Current editor
             </span>
             {view !== "unified" && changes.length > 0 && (
               <FoldButton onFold={(open) => setFold((value) => ({ open, tick: value.tick + 1 }))} />
@@ -378,7 +423,7 @@ export function DiffMain() {
           <Placeholder icon={<Spinner />} title="Looking for source…" />
         ) : (
           <Placeholder icon={<DiffIcon />} title="No source loaded">
-            Choose a published version in the sidebar to compare it with your current document.
+            Enter a source URL, load a JSON file or use the current document as your baseline.
           </Placeholder>
         )
       ) : error ? (
@@ -398,15 +443,17 @@ export function DiffMain() {
           ) : (
             <DiffData.Provider value={data}>
               <FoldContext.Provider value={fold}>
-                {groups.map((group) => (
-                  <ResourceSection
-                    key={`${group[0]!.resource.type} ${group[0]!.resource.id}`}
-                    group={group}
+                {state.groups.map(({ key, repeated, rows }) => (
+                  <ChangeSection
+                    key={key}
+                    repeated={repeated}
+                    group={rows}
                     view={view}
                     selected={state.selected}
+                    selectionTick={state.selectionTick + 1}
                     // Long diffs start folded to the list of changes; short ones open straight onto their content.
                     defaultOpen={changes.length <= 24}
-                    canOpen={!!data.current?.entities[group[0]!.resource.type]?.[group[0]!.resource.id]}
+                    canOpen={({ resource }) => !!data.current?.entities[resource.type]?.[resource.id]}
                     onUndo={state.undo}
                     onOpen={openResource}
                   />
@@ -415,7 +462,11 @@ export function DiffMain() {
             </DiffData.Provider>
           )}
           {state.undone.length > 0 && (
-            <UndoneSection entries={state.undone} onRedo={state.redo} onForget={(entry) => state.removeUndone(entry.id)} />
+            <UndoneSection
+              entries={state.undone}
+              onRedo={state.redo}
+              onForget={(entry) => state.removeUndone(entry.id)}
+            />
           )}
           <div style={{ height: 96 }} />
         </div>
