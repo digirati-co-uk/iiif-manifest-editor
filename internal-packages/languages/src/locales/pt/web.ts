@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Não foi possível obter uma visualização deste URL.",
   },
   examples: {
+    intro: "As alterações são temporárias até editar uma cópia neste navegador.",
+    search: "Pesquisar exemplos",
+    empty: "Nenhum exemplo encontrado",
+    previous: "Exemplo anterior",
+    edit: "Editar uma cópia",
     next: "Próximo exemplo",
     all: "Todos os exemplos!",
     notFound: "Exemplo não encontrado",

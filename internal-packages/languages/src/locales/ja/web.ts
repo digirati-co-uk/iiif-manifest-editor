@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "この URL のプレビューを取得できませんでした。",
   },
   examples: {
+    intro: "このブラウザーでコピーを編集するまで、変更は一時的なものです。",
+    search: "サンプルを検索",
+    empty: "一致するサンプルはありません",
+    previous: "前のサンプル",
+    edit: "コピーを編集",
     next: "次の例",
     all: "すべての例！",
     notFound: "例が見つかりません",

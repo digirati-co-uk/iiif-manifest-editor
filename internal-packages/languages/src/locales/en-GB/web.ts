@@ -243,8 +243,13 @@ export const catalog = {
     previewFailed: "Could not fetch a preview for this URL.",
   },
   examples: {
+    intro: "Choose “Edit a copy” to keep your changes in this browser.",
+    search: "Search examples",
+    empty: "No matching examples",
+    previous: "Previous example",
+    edit: "Edit a copy",
     next: "Next example",
-    all: "All examples!",
+    all: "All examples",
     notFound: "Example not found",
   },
   about: {

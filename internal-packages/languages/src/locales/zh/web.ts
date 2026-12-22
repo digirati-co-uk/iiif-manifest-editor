@@ -241,6 +241,11 @@ export const catalog = {
     previewFailed: "无法获取此 URL 的预览。",
   },
   examples: {
+    intro: "在此浏览器中编辑副本之前，更改只会临时保留。",
+    search: "搜索示例",
+    empty: "没有匹配的示例",
+    previous: "上一个示例",
+    edit: "编辑副本",
     next: "下一个例子",
     all: "所有的例子！",
     notFound: "未找到示例",

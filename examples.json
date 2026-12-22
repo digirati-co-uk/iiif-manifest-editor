@@ -1,74 +1,148 @@
 {
   "examples": [
     {
-      "id": "cross-streets",
-      "url": "https://media.getty.edu/iiif/manifest/7e41bf77-f7e1-4fbe-805a-3e4b3b508f6e",
-      "label": "Cross streets",
-      "description": "Example from Getty Research Institute",
-      "thumbnail": "https://media.getty.edu/iiif/image/aa534a2c-94e7-4158-8307-f619335b72ee/full/329,/0/default.jpg"
+      "id": "john-dee",
+      "url": "https://iiif.io/api/cookbook/recipe/0033-choice/manifest.json",
+      "label": "John Dee at the court of Elizabeth I",
+      "source": "IIIF Cookbook",
+      "description": "Compare natural light and X-ray images offered as a Choice on one canvas.",
+      "thumbnail": "https://iiif.io/api/image/3.0/example/reference/421e65be2ce95439b3ad6ef1f2ab87a9-dee-natural/full/400,/0/default.jpg"
     },
     {
       "id": "poems",
       "url": "https://view.nls.uk/manifest/2423/3907/242339078/manifest.json",
       "label": "Poems in the Scottish dialect",
-      "description": "Example of a book from the National Library of Scotland",
-      "thumbnail": "https://view.nls.uk/iiif/2424/3040/242430408.5/full/256,/0/default.jpg"
+      "description": "Explore page order in a 253-page edition of Robert Burns’s poems.",
+      "thumbnail": "https://dg-view.nls.uk/iiif/2/2424%2F3040%2F242430408.5/full/320,/0/default.jpg",
+      "source": "National Library of Scotland"
     },
     {
       "id": "ocean-liners",
       "url": "https://stephenwf.github.io/ocean-liners-v2.json",
       "label": "Ocean Liners",
-      "description": "Example of Annotations",
-      "thumbnail": "https://framemark.vam.ac.uk/collections/2013GU2911/full/473,/0/default.jpg"
+      "description": "Inspect annotations on a Cunard Line poster.",
+      "thumbnail": "https://framemark.vam.ac.uk/collections/2013GU2911/full/473,/0/default.jpg",
+      "source": "Victoria and Albert Museum"
     },
     {
-      "id": "wunder",
-      "url": "https://iiif.wellcomecollection.org/presentation/b18035723",
-      "label": "Wunder der Vererbung",
-      "description": "Example from Wellcome Collection",
-      "thumbnail": "https://iiif.wellcomecollection.org/thumbs/b18035723_0004.JP2/full/286,/0/default.jpg"
+      "id": "culemborg",
+      "url": "https://heritage.tudelft.nl/iiif/manifests/b644a121-1cde-4a28-98b2-92df4f41d6eb/manifest.json",
+      "label": "Spoorbrug over de Lek bij Culemborg",
+      "source": "TU Delft Library",
+      "description": "Explore a panoramic railway bridge painting with Dutch metadata.",
+      "thumbnail": "https://dlc.services/thumbs/v3/7/18/56077157-6d15-415e-9515-0dd1f36dac31/full/max/0/default.jpg"
     },
     {
       "id": "jwst",
       "url": "https://iiif-test-images.netlify.app/jwst-full.json",
       "label": "James Webb Space Telescope Image",
-      "description": "Example of a large image with level0 service",
-      "thumbnail": "https://iiif-test-images.netlify.app/jwst-full/0,0,512,512/512,/0/default.jpg"
+      "description": "Inspect a large tiled image served by a level 0 image service.",
+      "thumbnail": "https://iiif-test-images.netlify.app/jwst-full/0,0,512,512/512,/0/default.jpg",
+      "source": "James Webb Space Telescope"
+    },
+    {
+      "id": "gottingen",
+      "url": "https://iiif.io/api/cookbook/recipe/0261-non-rectangular-commenting/manifest.json",
+      "label": "Göttingen",
+      "source": "IIIF Cookbook",
+      "description": "Inspect a comment attached to a non-rectangular region with an SVG selector.",
+      "thumbnail": "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen/full/400,/0/default.jpg"
     },
     {
       "id": "self-portrait",
       "url": "https://iiif.harvardartmuseums.org/manifests/object/299843",
       "label": "Self-Portrait Dedicated to Paul Gauguin",
-      "description": "Example from Harvard Art Museums",
-      "thumbnail": "https://ids.lib.harvard.edu/ids/iiif/47174896/full/512,/0/default.jpg"
+      "description": "Compare seven views of Van Gogh’s self-portrait.",
+      "thumbnail": "https://ids.lib.harvard.edu/ids/iiif/47174896/full/512,/0/default.jpg",
+      "source": "Harvard Art Museums"
     },
     {
-      "id": "illuminations",
-      "url": "https://iiif.bodleian.ox.ac.uk/iiif/manifest/ae9f6cca-ae5c-4149-8fe4-95e6eca1f73c.json",
-      "label": "Illuminations",
-      "description": "Example from Bodleian Libraries",
-      "thumbnail": "https://iiif.bodleian.ox.ac.uk/iiif/image/b359708b-6375-4a88-8980-7aa3142f74ca/full/256,/0/default.jpg"
+      "id": "mahler",
+      "url": "https://iiif.io/api/cookbook/recipe/0002-mvm-audio/manifest.json",
+      "label": "Mahler’s Third Symphony",
+      "source": "IIIF Cookbook",
+      "description": "Inspect an audio recording on a canvas with duration and no image.",
+      "media": "Sound"
     },
     {
-      "id": "poems-transcripts",
-      "url": "https://damsssl.llgc.org.uk/iiif/2.0/4574752/manifest.json",
-      "description": "Poems by Guillaume de Machaut, [15 cent.]",
-      "label": "Guillaume de Machaut",
-      "thumbnail": "https://damsssl.llgc.org.uk/iiif/2.0/image/4574761/full/270,/0/native.jpg"
+      "id": "lunchroom",
+      "url": "https://iiif.io/api/cookbook/recipe/0003-mvm-video/manifest.json",
+      "label": "Lunchroom Manners",
+      "source": "IIIF Cookbook",
+      "description": "Explore the size and duration of a video on a single canvas.",
+      "media": "Video"
     },
     {
-      "id": "scroll",
-      "url": "https://iiif.bodleian.ox.ac.uk/iiif/manifest/ed590aeb-442e-4ffe-b8a3-3ffa52c8ca3f.json",
-      "label": "Scroll",
-      "description": "Example from Bodleian Libraries",
-      "thumbnail": "https://iiif.bodleian.ox.ac.uk/iiif/image/f51d523a-0706-4834-a432-83a8d0ead930/full/225,/0/default.jpg"
+      "id": "chroniques",
+      "url": "https://iiif.io/api/cookbook/recipe/0036-composition-from-multiple-images/manifest.json",
+      "label": "Grandes Chroniques de France",
+      "source": "IIIF Cookbook",
+      "description": "See how multiple images are positioned on a single canvas.",
+      "thumbnail": "https://iiif.io/api/image/3.0/example/reference/899da506920824588764bc12b10fc800-bnf_chateauroux/full/400,/0/default.jpg"
     },
     {
       "id": "atlas",
       "url": "https://purl.stanford.edu/hs631zg4177/iiif/manifest",
       "label": "Ōmi Kuni-ezu",
-      "description": "Example from Stanford University",
-      "thumbnail": "https://stacks.stanford.edu/image/iiif/hs631zg4177/hs631zg4177_00_0001/full/537,/0/default.jpg"
+      "description": "Compare the three canvases of a Japanese map.",
+      "thumbnail": "https://stacks.stanford.edu/image/iiif/hs631zg4177/hs631zg4177_00_0001/full/537,/0/default.jpg",
+      "source": "Stanford Libraries"
+    },
+    {
+      "id": "wunder",
+      "url": "https://iiif.wellcomecollection.org/presentation/b18035723",
+      "label": "Wunder der Vererbung",
+      "description": "Browse a digitised book with a separate cover thumbnail.",
+      "thumbnail": "https://iiif.wellcomecollection.org/thumbs/b18035723_0004.JP2/full/286,/0/default.jpg",
+      "source": "Wellcome Collection"
+    },
+    {
+      "id": "laocoon",
+      "url": "https://iiif.io/api/cookbook/recipe/0154-geo-extension/manifest.json",
+      "label": "Laocoön and his sons",
+      "source": "IIIF Cookbook",
+      "description": "Inspect the geographic coordinates linked to a bronze sculpture.",
+      "thumbnail": "https://iiif.io/api/image/3.0/example/reference/28473c77da3deebe4375c3a50572d9d3-laocoon/full/400,/0/default.jpg"
+    },
+    {
+      "id": "poems-transcripts",
+      "url": "https://iiif.llyfrgell.cymru/manifests/2.0/4574752/manifest.json",
+      "description": "Explore a 15th-century manuscript of poems by Guillaume de Machaut.",
+      "label": "Guillaume de Machaut",
+      "thumbnail": "https://iiif.llyfrgell.cymru/iiif/4574761/full/320,/0/default.jpg",
+      "source": "National Library of Wales"
+    },
+    {
+      "id": "scroll",
+      "url": "https://iiif.bodleian.ox.ac.uk/iiif/manifest/ed590aeb-442e-4ffe-b8a3-3ffa52c8ca3f.json",
+      "label": "Scroll",
+      "description": "Follow a Japanese scroll across 46 canvases.",
+      "thumbnail": "https://iiif.bodleian.ox.ac.uk/iiif/image/f51d523a-0706-4834-a432-83a8d0ead930/full/225,/0/default.jpg",
+      "source": "Bodleian Libraries"
+    },
+    {
+      "id": "cross-streets",
+      "url": "https://media.getty.edu/iiif/manifest/7e41bf77-f7e1-4fbe-805a-3e4b3b508f6e",
+      "label": "Cross streets",
+      "description": "Zoom into a street photograph and inspect its descriptive metadata.",
+      "thumbnail": "https://media.getty.edu/iiif/image/aa534a2c-94e7-4158-8307-f619335b72ee/full/329,/0/default.jpg",
+      "source": "Getty Research Institute"
+    },
+    {
+      "id": "rendering",
+      "url": "https://iiif.io/api/cookbook/recipe/0046-rendering/manifest.json",
+      "label": "Alternative representations",
+      "source": "IIIF Cookbook",
+      "description": "Explore how a manifest links to downloadable versions with rendering.",
+      "thumbnail": "https://iiif.io/api/image/3.0/example/reference/4f92cceb12dd53b52433425ce44308c7-ucla_bib1987273_no001_rs_001/full/400,/0/default.jpg"
+    },
+    {
+      "id": "illuminations",
+      "url": "https://iiif.bodleian.ox.ac.uk/iiif/manifest/ae9f6cca-ae5c-4149-8fe4-95e6eca1f73c.json",
+      "label": "Illuminations",
+      "description": "Navigate 576 canvases of an illuminated manuscript.",
+      "thumbnail": "https://iiif.bodleian.ox.ac.uk/iiif/image/b359708b-6375-4a88-8980-7aa3142f74ca/full/256,/0/default.jpg",
+      "source": "Bodleian Libraries"
     }
   ]
 }
