@@ -56,7 +56,7 @@
     "@manifest-editor/i18n": "workspace:*",
     "@manifest-editor/manifest-preset": "workspace:*",
     "@manifest-editor/shell": "workspace:*",
-    "exhibition-viewer": "^1.0.14",
+    "exhibition-viewer": "catalog:",
     "react": "catalog:",
     "react-aria-components": "^1.12",
     "react-dom": "catalog:",

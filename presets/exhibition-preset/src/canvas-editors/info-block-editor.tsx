@@ -20,6 +20,7 @@ import {
 } from "react-iiif-vault";
 import { twMerge } from "tailwind-merge";
 import { ExhibitionPreviewPanel } from "../components/ExhibitionPreviewPanel";
+import { useExhibitionCenterRequest } from "../helpers/exhibition-preview-reveal";
 import { getGridStats, getHeightWidthRatio } from "../helpers";
 import { useConfiguredExhibitionPreviewPreset } from "../helpers/exhibition-preview-state";
 
@@ -244,6 +245,15 @@ function InfoBlockEditor({ strategy }: { strategy: TextualContentStrategy }) {
     (presentLanguages.includes(defaultLanguage)
       ? defaultLanguage
       : presentLanguages[0] || defaultLanguage || "en");
+
+  const request = useExhibitionCenterRequest((state) => state.request);
+  const clearRequest = useExhibitionCenterRequest((state) => state.clear);
+  useEffect(() => {
+    if (!request || request.canvasId !== canvas?.id) return;
+    setMode("edit");
+    if (request.language && request.language !== "none") setSelectedLanguage(request.language);
+    clearRequest();
+  }, [request, canvas?.id, setMode, clearRequest]);
 
   // When a new language is added we switch to it immediately
   const handleAddLanguage = (lang: string) => {
@@ -640,6 +650,7 @@ function HTMLAnnotationBodyEditor({
 
   return (
     <div
+      data-preview-body={resourceId}
       className="min-w-0 max-w-full overflow-hidden"
       style={editorMaxWidth ? { maxWidth: editorMaxWidth } : undefined}
     >

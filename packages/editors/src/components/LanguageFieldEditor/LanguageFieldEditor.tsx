@@ -107,6 +107,7 @@ function LanguageFieldEditorFields(props: LanguageFieldEditorProps) {
             return (
               <InputGroup
                 key={key}
+                data-content-language={field.language}
                 $active={fieldKeys.length > 1}
                 onMouseEnter={() => activeState.set()}
                 onMouseLeave={() => activeState.clear(true)}
@@ -184,6 +185,7 @@ function LanguageFieldEditorFields(props: LanguageFieldEditorProps) {
       ) : (
         <>
           <EmptyLanguageField
+            data-add-value
             id={focusId}
             onClick={() => {
               flushSync(() => {

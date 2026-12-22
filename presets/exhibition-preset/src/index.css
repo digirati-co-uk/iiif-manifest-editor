@@ -115,3 +115,27 @@
 .exhibition-canvas-panel .atlas-container {
   --atlas-background: var(--delft-viewer-background);
 }
+
+/* A ring over the field that was picked in the preview. It is its own element, so nothing can clip it. */
+.exhibition-preview-field-ring {
+  position: fixed;
+  z-index: 10000;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 2px var(--exhibition-primary, #b84c74),
+    0 0 16px 4px color-mix(in srgb, var(--exhibition-primary, #b84c74) 55%, transparent),
+    0 0 40px 10px color-mix(in srgb, var(--exhibition-primary, #b84c74) 30%, transparent);
+  pointer-events: none;
+  animation: exhibition-preview-field-ring 1.8s ease-out forwards;
+}
+
+@keyframes exhibition-preview-field-ring {
+  0%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exhibition-preview-field-ring {
+    animation: none;
+  }
+}

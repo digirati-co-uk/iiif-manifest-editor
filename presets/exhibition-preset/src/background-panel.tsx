@@ -11,6 +11,7 @@ import { useVault, useManifest } from "react-iiif-vault";
 import { exhibitionCenterPanel } from "./center-panels/ExhibitionCenterPanel";
 import { exhibitionRemotePreviewPanel } from "./center-panels/ExhibitionRemotePreviewPanel";
 import { useExhibitionTemplate } from "./helpers/exhibition-template";
+import { useExhibitionPreviewReveal } from "./helpers/exhibition-preview-reveal";
 import { exhibitionGridLeftPanel } from "./left-panels/ExhibitionGrid";
 import { exhibitionOverviewLeftPanel } from "./left-panels/ExhibitionOverview";
 import { exhibitionThemeLeftPanel } from "./left-panels/ExhibitionTheme";
@@ -28,6 +29,7 @@ export const exhibitionBackgroundTask: BackgroundPanel = {
 };
 
 function ExhibitionBackgroundPanel() {
+  useExhibitionPreviewReveal();
   const { metadata } = useApp();
   const template = useExhibitionTemplate();
   const manifest = useManifest();
@@ -35,7 +37,7 @@ function ExhibitionBackgroundPanel() {
   const vault = useVault();
   const manifestId = manifest?.id;
   useEffect(() => {
-    if (!manifestId) return;
+    if (!manifestId || metadata.id === "exhibition-scrolling-editor") return;
     let previous = vault.getState().iiif.entities.Canvas;
     return vault.subscribe(() => {
       const next = vault.getState().iiif.entities.Canvas;
@@ -59,7 +61,7 @@ function ExhibitionBackgroundPanel() {
           vault.modifyEntityField(reference, "behavior", behavior);
       }
     });
-  }, [vault, manifestId]);
+  }, [vault, manifestId, metadata.id]);
   const { leftPanel, rightPanel } = useLayoutState();
   const { edit, centerPanel: centerPanelActions, rightPanel: rightPanelActions } = useLayoutActions();
   const [wasRightPanelClosedAutomatically, setWasRightPanelClosedAutomatically] = useState(false);

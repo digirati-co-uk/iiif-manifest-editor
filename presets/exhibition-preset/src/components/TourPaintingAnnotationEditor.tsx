@@ -1,11 +1,12 @@
 import { ActionButton, DeleteIcon, EditTextIcon } from "@manifest-editor/components";
-import { useGenericEditor, useLayoutActions } from "@manifest-editor/shell";
+import type { InternationalString } from "@iiif/presentation-3";
+import { useConfig, useGenericEditor, useLayoutActions } from "@manifest-editor/shell";
 import { useRef, useState } from "react";
 import { useAnnotation, useAnnotationPage, useCanvas, useVault } from "react-iiif-vault";
 import { CheckIcon } from "../icons/CheckIcon";
-import { normalizeSummaryForSave } from "../right-panels/summary-html";
+import { normalizeSummaryForSave, toLanguageMap } from "../right-panels/summary-html";
 import { useSlideshowContentPositioning, useSlideshowWorkbenchState } from "../slideshow-content-positioning";
-import { TourStepLabelSummaryForm, TourStepLabelSummaryPreview } from "./TourStepHtmlForm";
+import { TourStepLabelSummaryForm, TourStepLabelSummaryPreview, TourStepLanguageSelect } from "./TourStepHtmlForm";
 import { TourStepSideControl } from "./TourStepSideControl";
 
 export function TourPaintingAnnotationEditor({
@@ -29,9 +30,20 @@ export function TourPaintingAnnotationEditor({
   const canvas = useCanvas();
   const vault = useVault();
   const { edit } = useLayoutActions();
+  const {
+    i18n: { advancedLanguageMode, availableLanguages, defaultLanguage: configuredLanguage },
+  } = useConfig();
   const [isOpen, setIsOpen] = useState(false);
-  const labelRef = useRef(getLanguageMapText(annotation?.label));
-  const summaryRef = useRef(getLanguageMapText(annotation?.summary));
+  const defaultLanguage = configuredLanguage || "en";
+  const label = toLanguageMap(annotation?.label);
+  const summary = toLanguageMap(annotation?.summary);
+  const existingLanguages = [...Object.keys(label), ...Object.keys(summary)];
+  const primaryLanguage = getPrimaryLanguage({ ...summary, ...label }, defaultLanguage);
+  const [language, setLanguage] = useState(primaryLanguage);
+  const labelLanguage = advancedLanguageMode ? language : getPrimaryLanguage(label, defaultLanguage);
+  const summaryLanguage = advancedLanguageMode ? language : getPrimaryLanguage(summary, defaultLanguage);
+  const labelDraft = useRef<InternationalString>({});
+  const summaryDraft = useRef<InternationalString>({});
   const selectTourStep = useSlideshowContentPositioning((state) => state.selectTourStep);
   const startTourStepRepositioning = useSlideshowContentPositioning((state) => state.startTourStepRepositioning);
   const requestWorkbenchTab = useSlideshowWorkbenchState((state) => state.requestTab);
@@ -67,14 +79,15 @@ export function TourPaintingAnnotationEditor({
   };
   const saveStepText = () => {
     if (!annotation) return;
-    vault.modifyEntityField({ id: annotation.id, type: "Annotation" }, "label", {
-      en: [labelRef.current],
+    const ref = { id: annotation.id, type: "Annotation" } as const;
+    vault.batch(() => {
+      if (Object.keys(labelDraft.current).length) {
+        vault.modifyEntityField(ref, "label", { ...label, ...labelDraft.current });
+      }
+      if (Object.keys(summaryDraft.current).length) {
+        vault.modifyEntityField(ref, "summary", { ...summary, ...summaryDraft.current });
+      }
     });
-    vault.modifyEntityField(
-      { id: annotation.id, type: "Annotation" },
-      "summary",
-      normalizeSummaryForSave({ en: [summaryRef.current] }),
-    );
   };
 
   return (
@@ -95,19 +108,34 @@ export function TourPaintingAnnotationEditor({
         <div className="flex-1 min-w-0">
           {isOpen ? (
             <div className="flex flex-col gap-3">
+              {advancedLanguageMode ? (
+                <TourStepLanguageSelect
+                  language={language}
+                  languages={[defaultLanguage, ...availableLanguages, ...existingLanguages]}
+                  onChange={setLanguage}
+                />
+              ) : null}
               <TourStepLabelSummaryForm
-                label={labelRef.current}
-                summary={summaryRef.current}
-                onChange={({ label, summary }) => {
-                  labelRef.current = label;
-                  summaryRef.current = summary;
+                key={language}
+                label={labelDraft.current[labelLanguage]?.[0] ?? label[labelLanguage]?.[0] ?? ""}
+                summary={summaryDraft.current[summaryLanguage]?.[0] ?? summary[summaryLanguage]?.[0] ?? ""}
+                onChange={({ label: nextLabel, summary: nextSummary }, field) => {
+                  if (field === "label") {
+                    labelDraft.current[labelLanguage] = [nextLabel, ...(label[labelLanguage]?.slice(1) || [])];
+                  } else {
+                    const normalized = normalizeSummaryForSave({ [summaryLanguage]: [nextSummary] });
+                    summaryDraft.current[summaryLanguage] = [
+                      normalized[summaryLanguage]?.[0] ?? "",
+                      ...(summary[summaryLanguage]?.slice(1) || []),
+                    ];
+                  }
                 }}
               />
             </div>
           ) : (
             <TourStepLabelSummaryPreview
-              label={getLanguageMapText(annotation?.label)}
-              summary={getLanguageMapText(annotation?.summary)}
+              label={label[getPrimaryLanguage(label, defaultLanguage)]?.[0] || ""}
+              summary={summary[getPrimaryLanguage(summary, defaultLanguage)]?.[0] || ""}
             />
           )}
         </div>
@@ -125,7 +153,14 @@ export function TourPaintingAnnotationEditor({
             <CheckIcon /> Finish editing
           </ActionButton>
         ) : (
-          <ActionButton onPress={() => setIsOpen(true)}>
+          <ActionButton
+            onPress={() => {
+              labelDraft.current = {};
+              summaryDraft.current = {};
+              setLanguage(primaryLanguage);
+              setIsOpen(true);
+            }}
+          >
             <EditTextIcon /> Edit
           </ActionButton>
         )}
@@ -153,7 +188,7 @@ export function TourPaintingAnnotationEditor({
                     index: annotationIndex,
                   }
                 : undefined,
-              { forceOpen: true },
+              { forceOpen: true }
             );
           }}
         >
@@ -171,10 +206,6 @@ export function TourPaintingAnnotationEditor({
   );
 }
 
-function getLanguageMapText(value: any) {
-  if (!value) return "";
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.find((item) => typeof item === "string") || "";
-  const values = value.en || Object.values(value)[0];
-  return Array.isArray(values) ? values.find((item) => typeof item === "string") || "" : "";
+function getPrimaryLanguage(value: InternationalString, defaultLanguage: string) {
+  return [defaultLanguage, "en", ...Object.keys(value)].find((code) => value[code]?.[0]) || defaultLanguage;
 }

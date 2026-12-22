@@ -224,12 +224,14 @@ export function RequiredStatementField() {
       ) : (
         <InputFieldset id={requiredStatement.focusId()}>
           <LanguageFieldEditor
+            containerId={`${requiredStatement.containerId()}_label`}
             focusId={`${requiredStatement.focusId()}_label`}
             label={apiLabel(propertyLabels.label)!}
             fields={requiredStatement.get()?.label || { none: [] }}
             onSave={(e: any) => requiredStatement.updateLabel(e.toInternationalString())}
           />
           <LanguageFieldEditor
+            containerId={`${requiredStatement.containerId()}_value`}
             focusId={`${requiredStatement.focusId()}_value`}
             label={t("metadata.value")}
             disallowHTML={false}

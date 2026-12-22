@@ -99,12 +99,14 @@ test("tooltips stay in the modal and the link bar keeps its button aligned", asy
     await page.setViewportSize({ width, height: 844 });
     const input = dialog.getByRole("textbox", { name: "Paste a link", exact: true });
     const button = dialog.getByRole("button", { name: "Use link", exact: true });
-    const inputBounds = (await input.boundingBox())!;
-    const buttonBounds = (await button.boundingBox())!;
-    const barBounds = (await input.locator("../..").boundingBox())!;
-    expect(Math.abs(inputBounds.y + inputBounds.height / 2 - buttonBounds.y - buttonBounds.height / 2)).toBeLessThan(1);
-    expect(buttonBounds.x).toBeGreaterThan(inputBounds.x + inputBounds.width - 1);
-    expect(buttonBounds.x + buttonBounds.width).toBeLessThan(barBounds.x + barBounds.width);
+    await expect(async () => {
+      const inputBounds = (await input.boundingBox())!;
+      const buttonBounds = (await button.boundingBox())!;
+      const barBounds = (await input.locator("../..").boundingBox())!;
+      expect(Math.abs(inputBounds.y + inputBounds.height / 2 - buttonBounds.y - buttonBounds.height / 2)).toBeLessThan(1);
+      expect(buttonBounds.x).toBeGreaterThan(inputBounds.x + inputBounds.width - 1);
+      expect(buttonBounds.x + buttonBounds.width).toBeLessThan(barBounds.x + barBounds.width);
+    }).toPass({ timeout: 5000 });
     await expect(button).toBeInViewport();
   }
   await page.screenshot({ path: testInfo.outputPath("unified-link-bar.png"), animations: "disabled" });

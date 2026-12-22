@@ -78,13 +78,30 @@ export async function listBrowserProjects(): Promise<LocalBrowserProjectSnippet[
 }
 
 export async function internal_getBrowserProjectById(projectId: string): Promise<LocalBrowserProject | null> {
-  return (await get(projectId, localStore)) || null;
+  const project = await get<LocalBrowserProject>(projectId, localStore);
+  if (!project) return null;
+
+  // The IIIF serializer reads source.id for fragment targets. A valid string
+  // source otherwise exports as "undefined#xywh=…". Normalize only references
+  // to canvases in this project, on the copy read from IndexedDB.
+  const entities = project.vaultData?.entities;
+  for (const { target } of Object.values<{ target?: any }>(entities?.Annotation ?? {})) {
+    if (
+      target?.type === "SpecificResource" &&
+      target.selector?.type === "FragmentSelector" &&
+      typeof target.source === "string" &&
+      entities.Canvas?.[target.source]?.id === target.source
+    ) {
+      target.source = { id: target.source, type: "Canvas" };
+    }
+  }
+  return project;
 }
 
 export async function openBrowserProject(
   id: string
 ): Promise<{ project: LocalBrowserProject; wasAlreadyOpen: boolean }> {
-  const current = await get<LocalBrowserProject>(id, localStore);
+  const current = await internal_getBrowserProjectById(id);
   if (!current) throw new Error("Project not found");
   const project = { ...current, isOpen: true };
   await set(id, project, localStore);

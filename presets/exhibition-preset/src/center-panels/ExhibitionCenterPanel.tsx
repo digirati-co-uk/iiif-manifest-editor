@@ -10,6 +10,7 @@ import {
 import { DelftExhibition } from "exhibition-viewer";
 import { type EditorHooks, EditorHooksProvider } from "exhibition-viewer/library";
 import {
+  type ComponentProps,
   type CSSProperties,
   useEffect,
   useLayoutEffect,
@@ -130,7 +131,7 @@ function ExhibitionCenterPanel() {
         <DelftExhibition
           key={scale}
           skipLoadManifest
-          customVault={vault}
+          customVault={vault as unknown as ComponentProps<typeof DelftExhibition>["customVault"]}
           manifest={manifest.id}
           options={{
             ...(resolvedTheme?.delft.exhibition || {}),
