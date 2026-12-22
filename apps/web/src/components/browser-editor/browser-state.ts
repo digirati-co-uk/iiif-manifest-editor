@@ -557,11 +557,15 @@ async function createBlankManifestProject(
 }
 
 export async function createManifestFromJson(json: any, extra: any = {}) {
+  const vault = new Vault();
+  vault.loadManifestSync(json.id, json);
+  return createManifestFromVault(vault, json.id, extra);
+}
+
+export async function createManifestFromVault(vault: Vault, manifestId: string, extra: any = {}) {
   const { projectId, ...extraFields } = extra;
   const id = projectId || randomId();
-  const vault = new Vault();
-  const manifest = vault.loadManifestSync(json.id, json);
-
+  const manifest = vault.get({ id: manifestId, type: "Manifest" });
   if (!manifest) throw new Error("Manifest not found");
 
   const vaultData = vault.getState().iiif;
@@ -585,7 +589,7 @@ export async function createManifestFromJson(json: any, extra: any = {}) {
       label: manifest.label || { en: ["Untitled manifest"] },
       thumbnail: thumb || "",
     },
-    { id: json.id, type: "Import" },
+    { id: manifestId, type: "Import" },
     vaultData,
     extraFields
   );

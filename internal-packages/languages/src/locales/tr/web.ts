@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Bu URL için önizleme getirilemedi.",
   },
   examples: {
+    intro: "Bu tarayıcıda bir kopyayı düzenleyene kadar değişiklikler geçicidir.",
+    search: "Örneklerde ara",
+    empty: "Eşleşen örnek yok",
+    previous: "Önceki örnek",
+    edit: "Bir kopyayı düzenle",
     next: "Sonraki örnek",
     all: "Tüm örnekler!",
     notFound: "Örnek bulunamadı",

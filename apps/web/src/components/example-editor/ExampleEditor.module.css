@@ -1,0 +1,44 @@
+.preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  background: #f8fafc;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.title {
+  flex: 1 1 14rem;
+}
+.title h1 {
+  font-weight: 600;
+}
+.title a {
+  font-size: 0.75rem;
+}
+.bar a {
+  color: #853752;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.bar button {
+  border-radius: 0.375rem;
+  padding: 0.5rem 1rem;
+  background: #923e5d;
+  color: white;
+  font-weight: 600;
+}
+.bar button:hover {
+  background: #75324b;
+}
+.bar button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}

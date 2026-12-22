@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "@manifest-editor/i18n";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { use } from "react";
 import allExamples from "../../../../../../../examples.json";
@@ -18,10 +19,17 @@ export default function ExamplePage(props: { params: Promise<{ example: string }
   const example = examples.find((e) => e.id === params.example);
 
   if (!example) {
-    return <div>{webT("examples.notFound")}</div>;
+    return (
+      <div className="p-4">
+        <p>{webT("examples.notFound")}</p>
+        <Link className="underline" href="/?tab=examples">
+          {webT("examples.all")}
+        </Link>
+      </div>
+    );
   }
 
-  const nextId = examples[examples.indexOf(example) + 1]?.id;
+  const index = examples.indexOf(example);
 
-  return <ExampleEditor manifest={example.url} example={example} nextId={nextId} />;
+  return <ExampleEditor key={example.id} example={example} previous={examples[index - 1]} next={examples[index + 1]} />;
 }

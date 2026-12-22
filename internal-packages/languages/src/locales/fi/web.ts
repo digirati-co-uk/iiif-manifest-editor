@@ -243,6 +243,11 @@ export const catalog = {
     previewFailed: "Tämän URL:n esikatselua ei voitu hakea.",
   },
   examples: {
+    intro: "Muutokset ovat väliaikaisia, kunnes muokkaat kopiota tässä selaimessa.",
+    search: "Hae esimerkkejä",
+    empty: "Ei vastaavia esimerkkejä",
+    previous: "Edellinen esimerkki",
+    edit: "Muokkaa kopiota",
     next: "Seuraava esimerkki",
     all: "Kaikki esimerkit!",
     notFound: "Esimerkkiä ei löydy",

@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Er kon geen voorbeeld voor deze URL worden opgehaald.",
   },
   examples: {
+    intro: "Wijzigingen zijn tijdelijk totdat u een kopie in deze browser bewerkt.",
+    search: "Voorbeelden zoeken",
+    empty: "Geen overeenkomende voorbeelden",
+    previous: "Vorig voorbeeld",
+    edit: "Een kopie bewerken",
     next: "Volgend voorbeeld",
     all: "Alle voorbeelden",
     notFound: "Voorbeeld niet gevonden",

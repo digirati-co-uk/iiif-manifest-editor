@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Náhled tohoto URL se nepodařilo načíst.",
   },
   examples: {
+    intro: "Změny jsou dočasné, dokud v tomto prohlížeči nezačnete upravovat kopii.",
+    search: "Hledat příklady",
+    empty: "Žádné odpovídající příklady",
+    previous: "Předchozí příklad",
+    edit: "Upravit kopii",
     next: "Další příklad",
     all: "Všechny příklady!",
     notFound: "Příklad nenalezen",

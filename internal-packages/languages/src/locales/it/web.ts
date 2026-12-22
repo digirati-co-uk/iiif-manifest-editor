@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Impossibile recuperare un'anteprima per questo URL.",
   },
   examples: {
+    intro: "Le modifiche sono temporanee finché non modifichi una copia in questo browser.",
+    search: "Cerca esempi",
+    empty: "Nessun esempio corrispondente",
+    previous: "Esempio precedente",
+    edit: "Modifica una copia",
     next: "Prossimo esempio",
     all: "Tutti gli esempi!",
     notFound: "Esempio non trovato",

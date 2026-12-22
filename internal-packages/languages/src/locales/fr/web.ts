@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Impossible de récupérer un aperçu de ce URL.",
   },
   examples: {
+    intro: "Les modifications sont temporaires tant que vous ne modifiez pas une copie dans ce navigateur.",
+    search: "Rechercher un exemple",
+    empty: "Aucun exemple correspondant",
+    previous: "Exemple précédent",
+    edit: "Modifier une copie",
     next: "Exemple suivant",
     all: "Tous les exemples !",
     notFound: "Exemple introuvable",

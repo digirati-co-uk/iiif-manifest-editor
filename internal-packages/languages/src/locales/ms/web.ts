@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Tidak dapat mengambil pratonton untuk URL ini.",
   },
   examples: {
+    intro: "Perubahan bersifat sementara sehingga anda mengedit salinan dalam pelayar ini.",
+    search: "Cari contoh",
+    empty: "Tiada contoh yang sepadan",
+    previous: "Contoh sebelumnya",
+    edit: "Edit salinan",
     next: "Contoh seterusnya",
     all: "Semua contoh!",
     notFound: "Contoh tidak ditemui",

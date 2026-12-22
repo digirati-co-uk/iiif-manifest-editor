@@ -245,6 +245,11 @@ export const catalog = {
     previewFailed: "Für diesen URL konnte keine Vorschau abgerufen werden.",
   },
   examples: {
+    intro: "Änderungen sind vorübergehend, bis Sie eine Kopie in diesem Browser bearbeiten.",
+    search: "Beispiele suchen",
+    empty: "Keine passenden Beispiele",
+    previous: "Vorheriges Beispiel",
+    edit: "Kopie bearbeiten",
     next: "Nächstes Beispiel",
     all: "Alles Beispiele!",
     notFound: "Beispiel nicht gefunden",

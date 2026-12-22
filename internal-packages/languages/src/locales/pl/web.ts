@@ -243,6 +243,11 @@ export const catalog = {
     previewFailed: "Nie można pobrać podglądu tego URL.",
   },
   examples: {
+    intro: "Zmiany są tymczasowe, dopóki nie rozpoczniesz edycji kopii w tej przeglądarce.",
+    search: "Szukaj przykładów",
+    empty: "Brak pasujących przykładów",
+    previous: "Poprzedni przykład",
+    edit: "Edytuj kopię",
     next: "Następny przykład",
     all: "Wszystkie przykłady!",
     notFound: "Nie znaleziono przykładu",

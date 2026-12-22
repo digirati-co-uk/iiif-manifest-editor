@@ -244,6 +244,11 @@ export const catalog = {
     previewFailed: "Kunne ikke hente en forhåndsvisning for denne URL.",
   },
   examples: {
+    intro: "Ændringer er midlertidige, indtil du redigerer en kopi i denne browser.",
+    search: "Søg i eksempler",
+    empty: "Ingen matchende eksempler",
+    previous: "Forrige eksempel",
+    edit: "Rediger en kopi",
     next: "Næste eksempel",
     all: "Alle eksempler!",
     notFound: "Eksempel ikke fundet",
