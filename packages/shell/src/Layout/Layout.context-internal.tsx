@@ -1,7 +1,9 @@
 import { isSpecificResource } from "@iiif/parser";
 import type { Reference, SpecificResource } from "@iiif/presentation-3";
 import type { CreatableResource } from "@manifest-editor/creator-api";
-import { type ReactNode, memo, useMemo, useReducer } from "react";
+import { type ReactNode, memo, useEffect, useMemo, useReducer, useRef } from "react";
+import { useVault } from "react-iiif-vault";
+import { useAppResource } from "../AppResourceProvider/AppResourceProvider";
 import invariant from "tiny-invariant";
 import { useApp } from "../AppContext/AppContext";
 import { useEditingStack } from "../EditingStack/EditingStack";
@@ -9,7 +11,8 @@ import type { EditableResource } from "../EditingStack/EditingStack.types";
 import { LayoutActionsReactContext, LayoutStateReactContext } from "./Layout.context";
 import { usePanelActions } from "./Layout.hooks";
 import { getDefaultLayoutState, layoutReducer } from "./Layout.reducer";
-import type { PinnablePanelActions } from "./Layout.types";
+import { revealEditorField } from "./reveal-editor-field";
+import type { EditOptions, PinnablePanelActions } from "./Layout.types";
 import { useEmitter } from "../hooks/use-event";
 
 function parse(args: string | { id: string; state?: any; stacked?: boolean }, _state?: any): any {
@@ -23,8 +26,22 @@ export const LayoutProvider = memo(function LayoutProvider(props: { children: Re
   const app = useApp();
   const emitter = useEmitter();
   const available = app.layout;
+  const root = useAppResource();
+  const vault = useVault();
+  const resolveEditTarget = app.preset?.resolveEditTarget;
+  const cancelReveal = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => cancelReveal.current?.(), []);
 
   const [state, dispatch] = useReducer(layoutReducer, undefined, getDefaultLayoutState);
+  // Sidebar effects can select a default resource or close the editor. Apply an explicit
+  // destination after the sidebar has mounted and those effects have dispatched.
+  const pendingEdit = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    const complete = pendingEdit.current;
+    pendingEdit.current = undefined;
+    complete?.();
+  }, [state.leftPanel]);
+
   const actions = {
     centerPanel: usePanelActions("centerPanel", dispatch),
     leftPanel: usePanelActions("leftPanel", dispatch),
@@ -123,20 +140,13 @@ export const LayoutProvider = memo(function LayoutProvider(props: { children: Re
   function edit(
     resource: Reference | SpecificResource,
     context: Omit<EditableResource, "resource"> = {},
-    {
-      reset,
-      property,
-      stacked,
-      forceOpen,
-      selectedTab,
-    }: {
-      reset?: boolean;
-      property?: string;
-      stacked?: boolean | undefined;
-      forceOpen?: boolean;
-      selectedTab?: string;
-    } = {}
+    { reset, property, stacked, forceOpen, openInEditor, selectedTab, field }: EditOptions = {}
   ) {
+    // The preset may redirect an edit as a field mounts. Keep its pending reveal across that redirect.
+    if (field || openInEditor) {
+      cancelReveal.current?.();
+      cancelReveal.current = undefined;
+    }
     const toEdit: EditableResource = {
       resource: isSpecificResource(resource)
         ? resource
@@ -147,26 +157,44 @@ export const LayoutProvider = memo(function LayoutProvider(props: { children: Re
       ...context,
     };
 
-    emitter.emit("layout.edit", toEdit);
-    actions.editingStack.edit(toEdit, reset);
+    const target = openInEditor ? resolveEditTarget?.(toEdit.resource.source, root, vault) : undefined;
+    function completeEdit() {
+      if (openInEditor) {
+        if (target && available.centerPanels.some((panel) => panel.id === target.panel)) {
+          open(target.panel);
+          actions.editingStack.close();
+          for (const ancestor of target.ancestors || []) actions.editingStack.edit(ancestor);
+          Object.assign(toEdit, target.context, context);
+        } else {
+          actions.centerPanel.popStack();
+        }
+      }
 
-    if (available.rightPanels.find((e) => e.id === "@manifest-editor/editor")) {
-      if (forceOpen) {
-        actions.rightPanel.open({
+      emitter.emit("layout.edit", toEdit);
+      actions.editingStack.edit(toEdit, reset);
+
+      if (available.rightPanels.find((e) => e.id === "@manifest-editor/editor")) {
+        const show = forceOpen || openInEditor ? actions.rightPanel.open : actions.rightPanel.change;
+        show({
           id: "@manifest-editor/editor",
           stacked: stacked !== false,
-          state: { property, currentTab: selectedTab },
+          state: { property: property ?? field?.path.split("/")[1], currentTab: selectedTab },
           unique: true,
         });
-      } else {
-        actions.rightPanel.change({
-          id: "@manifest-editor/editor",
-          stacked: stacked !== false,
-          state: { property, currentTab: selectedTab },
-          unique: true,
-        });
+        if (field) cancelReveal.current = revealEditorField(field.resource ?? toEdit.resource.source, field);
       }
     }
+
+    if (openInEditor) {
+      const docked = available.leftPanels.filter((panel) => !panel.modal && !panel.requiresState);
+      const sidebar = docked.find((panel) => panel.id === target?.sidebar) ?? docked[0];
+      if (sidebar) {
+        pendingEdit.current = completeEdit;
+        actions.leftPanel.open({ id: sidebar.id, state: { ...sidebar.defaultState } });
+        return;
+      }
+    }
+    completeEdit();
   }
 
   async function create(resource: CreatableResource) {
@@ -202,7 +230,7 @@ export const LayoutProvider = memo(function LayoutProvider(props: { children: Re
   return (
     <LayoutActionsReactContext.Provider
       // oxlint-disable-next-line react/exhaustive-deps -- Actions do not change.
-      value={useMemo(() => ({ ...actions, ...otherActions }), [available])}
+      value={useMemo(() => ({ ...actions, ...otherActions }), [available, resolveEditTarget, root, vault])}
     >
       <LayoutStateReactContext.Provider value={state}>{props.children}</LayoutStateReactContext.Provider>
     </LayoutActionsReactContext.Provider>

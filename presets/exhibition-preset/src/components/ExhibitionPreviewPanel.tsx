@@ -34,7 +34,7 @@ import {
 } from "../helpers/exhibition-preview-editing";
 import { previewFieldForElement } from "../helpers/exhibition-preview-focus";
 import { applyCanvasOption, getCanvasOptions } from "../helpers/exhibition-preview-options";
-import { revealExhibitionPreviewField, useExhibitionCenterRequest } from "../helpers/exhibition-preview-reveal";
+import { useExhibitionCenterRequest } from "../helpers/exhibition-preview-reveal";
 import { resolveExhibitionTemplateType } from "../right-panels/SlideBehaviours";
 import { useSlideshowContentPositioning, useSlideshowWorkbenchState } from "../slideshow-content-positioning";
 import { getPreviewImageTransformKey, getPreviewStructureKey } from "./preview-structure";
@@ -208,10 +208,25 @@ export function ExhibitionPreviewPanel({
         const { resource, parent, tab, workbench, tourStep } = destination;
         const center = canvasEditing ? destination.center : undefined;
         setActiveField({ field, editorId: resource.id!, openedAt: Date.now() });
-        edit(resource, { parent }, { selectedTab: tab, forceOpen: true, stacked: false });
+        const language = typeof field.language === "string" ? field.language : undefined;
+        const options = {
+          selectedTab: tab,
+          forceOpen: true,
+          stacked: false,
+          field: {
+            resource:
+              field.resource.type === "TextualBody" ? { id: field.resource.id, type: "ContentResource" } : resource,
+            path: field.path,
+            language,
+            focus: true,
+            addMetadata: field.path === "/metadata",
+            panelSelector: tourStep ? `[data-exhibition-tour-step-id="${CSS.escape(tourStep)}"]` : undefined,
+            canvasSelector: center?.bodyId ? `[data-preview-body="${CSS.escape(center.bodyId)}"]` : undefined,
+          },
+        };
+        edit(resource, { parent }, options);
         if (workbench) useSlideshowWorkbenchState.getState().requestTab(workbench);
         if (tourStep) useSlideshowContentPositioning.getState().selectTourStep(tourStep);
-        const language = typeof field.language === "string" ? field.language : undefined;
         if (center) {
           // The full preview stands in for the canvas editor, so editing on a canvas means going back to it.
           if (!focusSelectedCanvas) {
@@ -220,14 +235,6 @@ export function ExhibitionPreviewPanel({
           }
           openOnCanvas(center, tourStep, language);
         }
-        revealExhibitionPreviewField({
-          resource:
-            field.resource.type === "TextualBody" ? { id: field.resource.id, type: "ContentResource" } : resource,
-          path: field.path,
-          language,
-          tourStep,
-          bodyId: center?.bodyId,
-        });
       } else if (event.data?._type === previewCanvasOptionMessage && useExhibitionPreviewEditing.getState().enabled) {
         const { canvasId, groupId, optionId } = event.data;
         if (!manifest?.items.some((item) => item.id === canvasId)) return;

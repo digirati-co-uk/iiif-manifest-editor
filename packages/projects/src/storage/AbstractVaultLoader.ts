@@ -1,3 +1,4 @@
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { Vault } from "@iiif/helpers/vault";
 import { EditorProject, ProjectStorage } from "../ProjectContext.types";
 import { Collection, Manifest, Reference } from "@iiif/presentation-3";
@@ -58,7 +59,7 @@ export abstract class AbstractVaultLoader<T extends Storage>
 
     // There will only be something to save if there is active vault.
     if (vault) {
-      const data = vault.toPresentation3<Manifest | Collection>(manifestRef);
+      const data = cleanImageServiceIds(vault.toPresentation3<Manifest | Collection>(manifestRef));
 
       const stored: ManifestStorage | CollectionStorage =
         data.type === "Collection"

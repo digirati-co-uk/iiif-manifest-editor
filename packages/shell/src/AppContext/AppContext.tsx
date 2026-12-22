@@ -1,3 +1,6 @@
+import type { Vault } from "@iiif/helpers/vault";
+import type { Resource } from "../AppResourceProvider/AppResourceProvider";
+import type { EditableResource } from "../EditingStack/EditingStack.types";
 import type { ShellLocalisation } from "../i18n/ShellI18n";
 import type { CreatorDefinition } from "@manifest-editor/creator-api";
 import { useLocalStorage } from "../hooks/use-local-storage";
@@ -121,6 +124,20 @@ export type PresetOnboardingDefinition = {
 };
 
 export type PresetDefinition = {
+  /** Route explicit editing requests from tools. Ancestors are ordered from outermost to innermost. */
+  resolveEditTarget?: (
+    resource: Resource,
+    root: Resource,
+    vault: Vault
+  ) =>
+    | {
+        panel: string;
+        /** Defaults to the first docked sidebar. */
+        sidebar?: string;
+        ancestors?: EditableResource[];
+        context?: Omit<EditableResource, "resource">;
+      }
+    | undefined;
   localisation?: ShellLocalisation;
   onboarding?: PresetOnboardingDefinition;
   templates?: PresetTemplateDefinition[];

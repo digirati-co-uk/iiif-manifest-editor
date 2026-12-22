@@ -130,7 +130,16 @@ export function editBasedOnResource(
   return null;
 }
 
-export function BaseEditor({ currentTab = undefined }: { currentTab?: string }) {
+/** Resolve only against available tabs, after applying support checks and user configuration. */
+export function selectEditorTab(editors: EditorDefinition[] = [], currentTab?: string, property?: string) {
+  return (
+    editors.find((editor) => editor.id === currentTab)?.id ??
+    editors.find((editor) => property && editor.supports.properties.includes(property))?.id ??
+    editors[0]?.id
+  );
+}
+
+export function BaseEditor({ currentTab, property }: { currentTab?: string; property?: string }) {
   const { resolveMessage, locale, profile } = useEditorI18n();
 
   const resource = useEditingResource();
@@ -210,13 +219,10 @@ export function BaseEditor({ currentTab = undefined }: { currentTab?: string }) 
     set(resolveMessage(match?.labelMessage, match?.label) || "");
   }, [match, resolveMessage, locale, profile, set]);
 
+  const selectedTab = selectEditorTab(match?.editors, currentTab, property);
   useEffect(() => {
-    const availableKeys = match?.editors.map((editor) => editor.id) || [];
-    const currentKey = availableKeys.find((key) => key === currentTab);
-    if (!currentKey) {
-      change("@manifest-editor/editor", { currentTab: availableKeys[0] });
-    }
-  }, [match?.editors, currentTab, change]);
+    if (selectedTab && currentTab !== selectedTab) change("@manifest-editor/editor", { currentTab: selectedTab });
+  }, [selectedTab, currentTab, change]);
 
   // Memoize the tab menu to prevent React Aria's collection items from receiving new
   // inline function props on every parent re-render, which causes an infinite
@@ -260,7 +266,7 @@ export function BaseEditor({ currentTab = undefined }: { currentTab?: string }) 
       menuId={resource.resource.source.id}
       menu={sidebarMenu}
       verticalTabs={!!editorFeatureFlags?.verticalTabs}
-      selectedKey={currentTab}
+      selectedKey={selectedTab}
       onSelectionChange={(p: any) => {
         change("@manifest-editor/editor", { currentTab: p });
       }}

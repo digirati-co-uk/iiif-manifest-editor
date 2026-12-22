@@ -1,4 +1,5 @@
 "use client";
+import { cleanImageServiceIds } from "@manifest-editor/ui/helpers/clean-image-service-ids";
 import { HeaderLanguageMenu } from "../site/HeaderLanguageMenu";
 
 import { useTranslations, useEditorI18n } from "@manifest-editor/i18n";
@@ -92,7 +93,7 @@ export default function LocalEditor() {
             if (!file || !manifest || !vault) {
               return;
             }
-            const manifestJson = vault.toPresentation3({ id: manifest.id, type: "Manifest" });
+            const manifestJson = cleanImageServiceIds(vault.toPresentation3({ id: manifest.id, type: "Manifest" }));
             if (!manifestJson) {
               return;
             }
