@@ -15,6 +15,7 @@ import {
   ExhibitionHtmlSummaryEditor,
   ExhibitionRequiredStatementEditor,
   ExhibitionSummaryContent,
+  HtmlPaintingEditors,
   ExhibitionTextMetadata,
 } from "./ExhibitionSummaryEditor";
 import { ExhibitionTourStepsContent } from "./ExhibitionTourSteps";
@@ -289,6 +290,7 @@ function SimpleSummaryPanel() {
             <LanguageMapEditor dispatchType="label" disableMultiline disallowHTML />
           </div>
         </div>
+        <HtmlPaintingEditors />
         <div>
           <SimpleFieldLabel>Slide summary</SimpleFieldLabel>
           <div className="mt-2">

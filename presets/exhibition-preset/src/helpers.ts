@@ -1,3 +1,4 @@
+import { layoutBehaviors } from "./right-panels/slide-behavior-transforms";
 import type { Vault } from "@iiif/helpers/vault";
 import type { CanvasNormalized } from "@iiif/presentation-3-normalized";
 
@@ -170,7 +171,7 @@ export function isExhibitionItem(canvas: CanvasNormalized | undefined) {
   if (!canvas) return false;
 
   const behaviors = canvas.behavior || [];
-  if (behaviors.includes("image") || behaviors.includes("info") || behaviors.includes("splash")) {
+  if (behaviors.some((item) => layoutBehaviors.has(item) || item === "multi-image") || behaviors.includes("info") || behaviors.includes("splash")) {
     return true;
   }
 

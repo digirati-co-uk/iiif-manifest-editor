@@ -161,16 +161,25 @@ export function getTourStepAnnotations(vault: any, canvas: any) {
   return getPageAnnotations(vault, canvas?.annotations || []);
 }
 
+function isHtmlBody(body: any) {
+  return (body?.type === "TextualBody" || body?.type === "Text") && body.format === "text/html";
+}
+
+export function getHtmlPaintings(vault: any, canvas: any) {
+  return getPaintingAnnotations(vault, canvas).filter((annotation) =>
+    isHtmlBody(getResolvedAnnotationBody(vault, annotation))
+  );
+}
+
 export function supportsTourSteps(vault: any, canvas: any): boolean {
   if (!canvas) return false;
 
   const behavior = Array.isArray(canvas?.behavior) ? canvas.behavior : [];
-  if (behavior.includes("info") || behavior.includes("audio")) return false;
+  if (behavior.includes("info") || behavior.includes("audio") || behavior.includes("splash")) return false;
 
-  return !getPaintingAnnotations(vault, canvas).some((annotation: any) => {
-    const body = getResolvedAnnotationBody(vault, annotation);
-    return Boolean(body?.type === "Sound" || getVideoUrl(body) || getYouTubeId(body));
-  });
+  const bodies = getPaintingAnnotations(vault, canvas).map((annotation) => getResolvedAnnotationBody(vault, annotation));
+  if (bodies.length && bodies.every(isHtmlBody)) return false;
+  return !bodies.some((body) => body?.type === "Sound" || getVideoUrl(body) || getYouTubeId(body));
 }
 
 function getPageAnnotations(vault: any, pageRefs: any[]) {
@@ -566,7 +575,8 @@ function getVideoUrl(body: any) {
 
 function getYouTubeId(body: any) {
   const source = body?.type === "SpecificResource" ? body.source : body;
-  const youtubeService = (source?.service || []).find(
+  const services = Array.isArray(source?.service) ? source.service : [source?.service];
+  const youtubeService = services.find(
     (service: any) => service?.profile === "https://www.youtube.com",
   );
   const id = youtubeService?.id || source?.id || "";
