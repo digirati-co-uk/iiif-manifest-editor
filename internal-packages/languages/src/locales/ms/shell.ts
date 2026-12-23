@@ -184,6 +184,7 @@ export const catalog = {
     annotationType: "Jenis anotasi",
     add: "Tambah kandungan",
     probeFailed: "Tidak dapat menyemak pautan ini",
+    manifestHint: "Anda juga boleh menampal URL terus manifes IIIF daripada katalog Leeds.",
     timeout: "Semakan mengambil masa terlalu lama. Cuba lagi atau pilih jenis kandungan.",
     requestFailed: "Kami tidak dapat menyemak pautan ini. Cuba lagi atau pilih jenis kandungan.",
     unrecognised:

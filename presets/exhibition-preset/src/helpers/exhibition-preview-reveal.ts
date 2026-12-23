@@ -110,6 +110,7 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
   let openingPanel = false;
   let removeRing = () => {};
   let openedMetadata = false;
+  let openedStatement = false;
   let addedValue = false;
 
   function finish(section: HTMLElement, input?: HTMLElement | null) {
@@ -159,6 +160,16 @@ function waitForEditor({ resource, path, language, tourStep, bodyId }: Reveal) {
     let inputSection = expectsText ? section : null;
     if (property === "requiredStatement" && segment) {
       inputSection = byId(`${id}_${segment}`) ?? null;
+      // The descriptive tab collapses an absent statement behind "Add new".
+      // Expand it first, then let the next mutation reveal the requested language field.
+      if (!inputSection && section && !openedStatement) {
+        const addStatement = byId(`${resource.id}_${resource.type}_requiredStatement`, section);
+        if (addStatement instanceof HTMLButtonElement) {
+          openedStatement = true;
+          addStatement.click();
+          return;
+        }
+      }
       section = inputSection || section;
     }
     // The viewer sends the bare path only for “Add metadata row”. Let the sidebar

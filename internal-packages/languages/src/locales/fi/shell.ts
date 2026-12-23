@@ -188,6 +188,7 @@ export const catalog = {
     annotationType: "Huomautuksen tyyppi",
     add: "Lisää sisältöä",
     probeFailed: "Tätä linkkiä ei voitu tarkistaa",
+    manifestHint: "Voit myös liittää IIIF-manifestin suoran URL-osoitteen Leedsin luettelosta.",
     timeout: "Tarkastus kesti liian kauan. Yritä uudelleen tai valitse sisältötyyppi.",
     requestFailed: "Emme voineet tarkistaa tätä linkkiä. Yritä uudelleen tai valitse sisältötyyppi.",
     unrecognised: "Emme voineet tunnistaa sisältöä tästä linkistä. Kokeile toista linkkiä tai valitse sisältötyyppi.",

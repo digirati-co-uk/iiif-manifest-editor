@@ -188,6 +188,7 @@ export const catalog = {
     annotationType: "Ek açıklama türü",
     add: "İçerik ekle",
     probeFailed: "Bu bağlantı kontrol edilemedi",
+    manifestHint: "Leeds kataloğundaki IIIF manifestinin doğrudan URL’sini de yapıştırabilirsiniz.",
     timeout: "Kontrol çok uzun sürdü. Tekrar deneyin veya bir içerik türü seçin.",
     requestFailed: "Bu bağlantıyı kontrol edemedik. Tekrar deneyin veya bir içerik türü seçin.",
     unrecognised: "Bu bağlantıdaki içeriği tanımlayamadık. Başka bir bağlantıyı deneyin veya bir içerik türü seçin.",

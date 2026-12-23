@@ -184,6 +184,7 @@ export const catalog = {
     annotationType: "注釈の種類",
     add: "コンテンツの追加",
     probeFailed: "このリンクをチェックできませんでした",
+    manifestHint: "リーズのカタログにある IIIF マニフェストの直接 URL を貼り付けることもできます。",
     timeout: "チェックに時間がかかりすぎました。もう一度試すか、コンテンツ タイプを選択してください。",
     requestFailed: "このリンクを確認できませんでした。もう一度試すか、コンテンツ タイプを選択してください。",
     unrecognised:

@@ -34,6 +34,7 @@ import { useTemporaryHighlight } from "../highlighted-image-resources";
 import { ModulePanelButton, useSetCustomTitle } from "../Layout/components/ModularPanel";
 import { useLayoutActions } from "../Layout/Layout.context";
 import { useInlineCreator } from "./BaseCreator.hooks";
+import { isLeedsCollectionItem, resolveCollectionItem } from "./collection-link";
 import { completeCreator } from "./creator-completion";
 import { useInitialData } from "./CreatorInitialData";
 import { CreatorResourceInput } from "./CreatorResourceInput";
@@ -81,6 +82,12 @@ export const RenderCreator = memo(function RenderCreator(props: {
     placeholderPosition: props.resource.placeholderPosition,
     initialData: { ...initialData, ...(props.resource.initialData || {}), ...(props.initialData || {}) },
   };
+
+  // Explicit Add content links take precedence over the host's initial browser page.
+  // Direct notebook launches carry their own history and no newly entered URL.
+  if (props.initialData?.url && options.initialData?.iiifBrowserOptions?.history) {
+    options.initialData.iiifBrowserOptions = { ...options.initialData.iiifBrowserOptions, history: undefined };
+  }
 
   const runCreate = async (payload: any) => {
     if (isCreating || isCreatingRef.current) return;
@@ -333,12 +340,19 @@ export function BaseCreator(props: BaseCreatorProps) {
         resolve(null);
       }, 10_000);
     });
+    const collectionItem = browserCreator && resolveCollectionItem(value, controller.signal);
+    const candidates = collectionItem && browserCreator ? [browserCreator] : supported;
     const results = await Promise.all(
-      supported.map(async (creator): Promise<ProbeResult> => {
-        if (!creator.supportsResource) return null;
+      candidates.map(async (creator): Promise<ProbeResult> => {
         const probe = async (): Promise<ProbeResult> => {
           try {
-            const result = await creator.supportsResource!(value, helpers, { vault, resource: props.resource });
+            if (collectionItem) {
+              const url = await collectionItem;
+              if (!url) requestFailed = true;
+              return url ? { creator, initialData: { url } } : null;
+            }
+            if (!creator.supportsResource) return null;
+            const result = await creator.supportsResource(value, helpers, { vault, resource: props.resource });
             return result ? { creator, initialData: normaliseProbeResult(value, result).initialData } : null;
           } catch {
             return { creator, error: t("creator.probeFailed") };
@@ -450,7 +464,14 @@ export function BaseCreator(props: BaseCreatorProps) {
           />
           <div role="status" aria-live="polite" className="text-sm text-gray-600">
             {isProbing ? <span className="sr-only">{t("creator.checking")}</span> : null}
-            {probeError ? <p className="mt-3">{t(probeError)}</p> : null}
+            {probeError ? (
+              <p className="mt-3">
+                {t(probeError)}
+                {browserCreator && isLeedsCollectionItem(resourceValue.trim())
+                  ? " " + t("creator.manifestHint")
+                  : null}
+              </p>
+            ) : null}
             {probeMatches && !allVisible ? <p className="mt-3">{t("creator.chooseLink")}</p> : null}
           </div>
           {!resourceValue ? (

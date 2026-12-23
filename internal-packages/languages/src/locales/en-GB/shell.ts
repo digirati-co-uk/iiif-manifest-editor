@@ -188,6 +188,7 @@ export const catalog = {
     annotationType: "Annotation type",
     add: "Add content",
     probeFailed: "Could not check this link",
+    manifestHint: "You can also paste the direct IIIF manifest URL from the Leeds catalogue.",
     timeout: "Checking took too long. Try again or choose a content type.",
     requestFailed: "We couldn’t check this link. Try again or choose a content type.",
     unrecognised: "We couldn’t identify content from this link. Try another link or choose a content type.",
