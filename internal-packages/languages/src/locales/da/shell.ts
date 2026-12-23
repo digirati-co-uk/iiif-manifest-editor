@@ -189,6 +189,7 @@ export const catalog = {
     annotationType: "Annotationstype",
     add: "Tilføj indhold",
     probeFailed: "Kunne ikke tjekke dette link",
+    manifestHint: "Du kan også indsætte den direkte URL til IIIF-manifestet fra Leeds-kataloget.",
     timeout: "Kontrol tog for lang tid. Prøv igen, eller vælg en indholdstype.",
     requestFailed: "Vi kunne ikke tjekke dette link. Prøv igen, eller vælg en indholdstype.",
     unrecognised: "Vi kunne ikke identificere indhold fra dette link. Prøv et andet link, eller vælg en indholdstype.",

@@ -188,6 +188,7 @@ export const catalog = {
     annotationType: "Anmerkungstyp",
     add: "Inhalte hinzufügen",
     probeFailed: "Dieser Link konnte nicht überprüft werden",
+    manifestHint: "Sie können auch die direkte URL des IIIF-Manifests aus dem Katalog von Leeds einfügen.",
     timeout: "Die Überprüfung hat zu lange gedauert. Versuchen Sie es erneut oder wählen Sie einen Inhaltstyp.",
     requestFailed:
       "Wir konnten diesen Link nicht überprüfen. Versuchen Sie es erneut oder wählen Sie einen Inhaltstyp.",

@@ -198,3 +198,33 @@ test("cycling hints stop when typing and the compact dialog fits a narrow screen
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
   await page.screenshot({ path: testInfo.outputPath("compact-dialog.png") });
 });
+
+test("Leeds links retain the item on failure and open its resolved manifest on retry", async ({ page }) => {
+  const item = "https://explore.library.leeds.ac.uk/special-collections-explore/746778";
+  const manifest = "https://iiif.library.leeds.ac.uk/presentation/cc/test";
+  const requests: string[] = [];
+  await page.route(item, async (route) => {
+    requests.push(route.request().method());
+    if (requests.length === 1) return route.fulfill({ status: 403, body: "Challenge" });
+    return route.fulfill({ contentType: "text/html", body: `<p>Manifest: ${manifest}</p>` });
+  });
+  await page.route(manifest, (route) => route.fulfill({
+    json: {
+      "@context": "http://iiif.io/api/presentation/3/context.json",
+      id: manifest,
+      type: "Manifest",
+      label: { en: ["Leeds catalogue test item"] },
+      items: [],
+    },
+  }));
+  const dialog = await openExhibition(page);
+  const input = dialog.getByRole("textbox", { name: "Paste a link", exact: true });
+  await input.fill(item);
+  const use = dialog.getByRole("button", { name: "Use link", exact: true });
+  await use.click();
+  await expect(dialog.getByRole("status")).toContainText("direct IIIF manifest URL");
+  await expect(input).toHaveValue(item);
+  await use.click();
+  await expect(dialog.locator(".iiif-browser")).toContainText("Leeds catalogue test item");
+  expect(requests).toEqual(["GET", "GET"]);
+});

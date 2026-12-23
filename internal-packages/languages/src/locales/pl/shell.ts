@@ -196,6 +196,7 @@ export const catalog = {
     annotationType: "Typ adnotacji",
     add: "Dodaj treść",
     probeFailed: "Nie udało się sprawdzić tego linku",
+    manifestHint: "Możesz też wkleić bezpośredni adres URL manifestu IIIF z katalogu Leeds.",
     timeout: "Sprawdzanie trwało zbyt długo. Spróbuj ponownie lub wybierz typ zawartości.",
     requestFailed: "Nie mogliśmy sprawdzić tego linku. Spróbuj ponownie lub wybierz typ zawartości.",
     unrecognised: "Nie mogliśmy zidentyfikować treści z tego linku. Wypróbuj inny link lub wybierz typ treści.",

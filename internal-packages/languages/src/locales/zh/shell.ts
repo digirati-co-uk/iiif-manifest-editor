@@ -184,6 +184,7 @@ export const catalog = {
     annotationType: "注释类型",
     add: "添加内容",
     probeFailed: "无法检查此链接",
+    manifestHint: "也可以粘贴利兹目录中 IIIF 清单的直接网址。",
     timeout: "检查时间太长。再试一次或选择内容类型。",
     requestFailed: "我们无法检查此链接。再试一次或选择内容类型。",
     unrecognised: "我们无法识别此链接中的内容。尝试其他链接或选择内容类型。",

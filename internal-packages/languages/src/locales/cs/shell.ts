@@ -196,6 +196,7 @@ export const catalog = {
     annotationType: "Typ anotace",
     add: "Přidejte obsah",
     probeFailed: "Tento odkaz nelze zkontrolovat",
+    manifestHint: "Můžete také vložit přímou adresu URL manifestu IIIF z katalogu Leeds.",
     timeout: "Kontrola trvala příliš dlouho. Zkuste to znovu nebo vyberte typ obsahu.",
     requestFailed: "Tento odkaz jsme nemohli zkontrolovat. Zkuste to znovu nebo vyberte typ obsahu.",
     unrecognised: "Obsah z tohoto odkazu se nám nepodařilo identifikovat. Zkuste jiný odkaz nebo vyberte typ obsahu.",

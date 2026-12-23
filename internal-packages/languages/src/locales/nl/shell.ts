@@ -195,6 +195,7 @@ export const catalog = {
     annotationType: "Annotatietype",
     add: "Inhoud toevoegen",
     probeFailed: "Deze link kon niet worden gecontroleerd",
+    manifestHint: "Je kunt ook de directe URL van het IIIF-manifest uit de catalogus van Leeds plakken.",
     timeout: "Het controleren duurde te lang. Probeer het opnieuw of kies een inhoudstype.",
     requestFailed: "Deze link kon niet worden gecontroleerd. Probeer het opnieuw of kies een inhoudstype.",
     unrecognised: "De inhoud van deze link kon niet worden herkend. Probeer een andere link of kies een inhoudstype.",

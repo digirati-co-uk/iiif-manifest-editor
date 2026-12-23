@@ -192,6 +192,7 @@ export const catalog = {
     annotationType: "Tipo de anotação",
     add: "Adicionar conteúdo",
     probeFailed: "Não foi possível verificar este link",
+    manifestHint: "Também pode colar o URL direto do manifesto IIIF do catálogo de Leeds.",
     timeout: "A verificação demorou muito. Tente novamente ou escolha um tipo de conteúdo.",
     requestFailed: "Não foi possível verificar este link. Tente novamente ou escolha um tipo de conteúdo.",
     unrecognised:
