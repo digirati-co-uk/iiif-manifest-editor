@@ -37,6 +37,7 @@ import {
   layoutBehaviors,
   type LayoutPreset,
   replaceLayoutBehavior,
+  restoreSlideAfterCover,
   toggleBehaviorGroup,
 } from "./slide-behavior-transforms";
 
@@ -529,6 +530,10 @@ export function SlideBehavioursContent({
     return <div className="p-4">Please select canvas</div>;
   }
 
+  const setSlideBehavior = (next: string[]) => {
+    editor.technical.behavior.set(restoreSlideAfterCover(behavior, next));
+  };
+
   if (mode === "simple") {
     return (
       <>
@@ -538,9 +543,7 @@ export function SlideBehavioursContent({
           controls={controls}
           canvasWidth={width.get() || 0}
           canvasHeight={height.get() || 0}
-          onChange={(v) => {
-            editor.technical.behavior.set(v);
-          }}
+          onChange={setSlideBehavior}
         />
       </>
     );
@@ -554,7 +557,7 @@ export function SlideBehavioursContent({
         onChange={(v) => {
           const changedOverlay = getFloatingBehavior(v) !== getFloatingBehavior(behavior) || !hasFloatingBehavior(behavior);
           const needsTextPlacement = controls.isSlideshow && changedOverlay && hasFloatingBehavior(v) && getLayoutPreset(v) === "image";
-          editor.technical.behavior.set(needsTextPlacement ? replaceLayoutBehavior(v, "right") : v);
+          setSlideBehavior(needsTextPlacement ? replaceLayoutBehavior(v, "right") : v);
           if (needsTextPlacement && currentCanvas) injectTextPlaceholders(vault, currentCanvas, "right");
         }}
         configs={getAdvancedExhibitionConfigs(templateType, behavior, isCoverCanvas, hasTourSteps, isImageSlide)}

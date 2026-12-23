@@ -17,7 +17,7 @@ import { TourAnnotationPageEditor } from "../components/TourAnnotationPageEditor
 import { DEFAULT_TOUR_STEP_HTML } from "../components/tour-step-html";
 import { isEditableExhibitionCanvas, isInfoBoxCanvas, isVideoCanvas } from "../helpers";
 import { useExhibitionTemplate } from "../helpers/exhibition-template";
-import { useSlideshowContentPositioning, useSlideshowWorkbenchState } from "../slideshow-content-positioning";
+import { supportsTourSteps, useSlideshowContentPositioning, useSlideshowWorkbenchState } from "../slideshow-content-positioning";
 import { nonLinearTourBehavior, tourMarkerPinBehavior } from "../tour-behaviors";
 import { normaliseTourStepAnnotationResponse } from "../tour-step-target";
 import { hasFloatingBehavior, resolveExhibitionTemplateType, SimpleCheckbox } from "./SlideBehaviours";
@@ -35,7 +35,7 @@ export const exhibitionTourSteps: EditorDefinition = {
       const canvas = vault.get(resource as any) as any;
       // Tour steps are supported for image canvases only.
       return (
-        !canvas?.behavior?.includes("splash") &&
+        supportsTourSteps(vault, canvas) &&
         !isInfoBoxCanvas(resource as any, vault) &&
         !isVideoCanvas(resource as any, vault)
       );

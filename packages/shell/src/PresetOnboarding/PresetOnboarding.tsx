@@ -7,6 +7,7 @@ import { useAppResource } from "../AppResourceProvider/AppResourceProvider";
 import { PreviewButton } from "../PreviewButton/PreviewButton";
 import {
   applyPresetTemplateSelection,
+  isEmptyUnformattedManifest,
   getConfiguredPresetTemplate,
   resolvePresetTemplateSelection,
 } from "./preset-template-selection";
@@ -127,12 +128,22 @@ export function PresetOnboarding() {
   const [open, setOpen] = useState(false);
   const [autoOpened, setAutoOpened] = useState(false);
 
+  const emptyManifestEligible = onboarding?.autoOpen === "empty" && manifest?.id === resource.id
+    ? isEmptyUnformattedManifest(manifest, templateSelection.templates)
+    : null;
+  const checkedResource = useRef<string | null>(null);
   useEffect(() => {
     if (!dismissalKey) return;
-    const shouldOpen = onboarding?.autoOpen !== false && !configuredTemplate && !isDismissed(dismissalKey);
+    if (onboarding?.autoOpen === "empty") {
+      // Wait for the initial load. Deleting the last slide must not trigger onboarding.
+      if (emptyManifestEligible === null || checkedResource.current === dismissalKey) return;
+      checkedResource.current = dismissalKey;
+    }
+    const shouldOpen = onboarding?.autoOpen !== false && !configuredTemplate && !isDismissed(dismissalKey) &&
+      emptyManifestEligible !== false;
     setOpen(shouldOpen);
     setAutoOpened(shouldOpen);
-  }, [configuredTemplate, dismissalKey, onboarding?.autoOpen]);
+  }, [configuredTemplate, dismissalKey, onboarding?.autoOpen, emptyManifestEligible]);
 
   useEffect(() => {
     const reopen = (event: Event) => {

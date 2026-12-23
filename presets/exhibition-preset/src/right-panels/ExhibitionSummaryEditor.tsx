@@ -1,6 +1,7 @@
 import type { InternationalString } from "@iiif/presentation-3";
 import { Sidebar, SidebarContent } from "@manifest-editor/components";
 import {
+  HTMLEditor,
   LanguageMapEditor,
   LanguageFieldEditor,
   InputContainer,
@@ -17,7 +18,7 @@ import {
 import { useEffect, useMemo, useRef } from "react";
 import { useCanvas, useVault } from "react-iiif-vault";
 import { isEditableExhibitionCanvas, isInfoBoxCanvas } from "../helpers";
-import { useSlideshowWorkbenchState } from "../slideshow-content-positioning";
+import { getHtmlPaintings, useSlideshowWorkbenchState } from "../slideshow-content-positioning";
 import { normalizeSummaryForSave, summaryFieldValue } from "./summary-html";
 import { isOpeningSplashResource } from "./opening-splash";
 import { ExhibitionMetadataTab } from "../metadata/ExhibitionMetadataPanel";
@@ -62,10 +63,26 @@ export function ExhibitionSummaryContent() {
   return (
     <ResourceEditingProvider resource={canvas}>
       <LanguageMapEditor dispatchType="label" />
+      <HtmlPaintingEditors />
       <ExhibitionHtmlSummaryEditor resource={canvas} />
       <ExhibitionRequiredStatementEditor />
       <ExhibitionTextMetadata />
     </ResourceEditingProvider>
+  );
+}
+
+// Standard HTML canvases store their text on painting bodies, independently of the canvas summary.
+export function HtmlPaintingEditors() {
+  const canvas = useCanvas();
+  const vault = useVault();
+  return (
+    <>
+      {getHtmlPaintings(vault, canvas).map((annotation) => (
+        <ResourceEditingProvider key={annotation.id} resource={annotation}>
+          <HTMLEditor />
+        </ResourceEditingProvider>
+      ))}
+    </>
   );
 }
 

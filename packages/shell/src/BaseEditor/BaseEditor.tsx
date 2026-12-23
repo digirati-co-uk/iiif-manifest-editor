@@ -4,7 +4,7 @@ import { SidebarTabs } from "@manifest-editor/components";
 import { BackIcon } from "@manifest-editor/ui/icons/BackIcon";
 import { CloseIcon } from "@manifest-editor/ui/icons/CloseIcon";
 import { type ReactNode, useContext, useEffect, useMemo } from "react";
-import { ResourceReactContext, useVault } from "react-iiif-vault";
+import { ResourceReactContext, useVault, useVaultSelector } from "react-iiif-vault";
 import { useApp } from "../AppContext/AppContext";
 import { useAppResource } from "../AppResourceProvider/AppResourceProvider";
 import { type EditorConfig, useConfig } from "../ConfigContext/ConfigContext";
@@ -178,6 +178,11 @@ export function BaseEditor({ currentTab = undefined }: { currentTab?: string }) 
     return <ResourceReactContext.Provider value={newResourceContext}>{children}</ResourceReactContext.Provider>;
   }
 
+  // Canvas behaviors control tab eligibility even when the editing selection stays the same.
+  const canvasBehavior = useVaultSelector(
+    (state) => resourceType === "Canvas" && resourceId ? state.iiif.entities.Canvas[resourceId]?.behavior : undefined,
+    [resourceType, resourceId]
+  );
   const match = useMemo(() => {
     if (!resource) {
       return null;
@@ -204,7 +209,7 @@ export function BaseEditor({ currentTab = undefined }: { currentTab?: string }) 
     });
 
     return editBasedOnResource(resource, mappedResources, { edit: true, vault }, resourceConfig);
-  }, [resource, app]);
+  }, [resource, app, vault, canvasBehavior]);
 
   useEffect(() => {
     set(resolveMessage(match?.labelMessage, match?.label) || "");

@@ -1,3 +1,5 @@
+import { isExhibitionItem } from "../helpers";
+import { restoreSlideAfterCover } from "./slide-behavior-transforms";
 import { describe, expect, test } from "vitest";
 import { supportsTourSteps } from "../slideshow-content-positioning";
 import { getOpeningSplashCreatorInitialData, isOpeningSplashCanvas } from "./opening-splash";
@@ -54,3 +56,16 @@ function slide(id: string, behavior: string[], body: { id: string; type: string 
     items: [{ items: [{ motivation: "painting", body }] }],
   };
 }
+
+test("removing a cover restores image controls without requiring conversion", () => {
+  const vault = { get: (resource: unknown) => resource };
+  const canvas = slide("canvas-1", ["splash"], { id: "image", type: "Image" });
+  expect(supportsTourSteps(vault, canvas)).toBe(false);
+  canvas.behavior = restoreSlideAfterCover(canvas.behavior, ["custom"]);
+  expect(canvas.behavior).toEqual(["custom", "image"]);
+  expect(isExhibitionItem(canvas as any)).toBe(true);
+  expect(supportsTourSteps(vault, canvas)).toBe(true);
+  expect(restoreSlideAfterCover(["splash", "left"], ["left"])).toEqual(["left"]);
+  expect(isExhibitionItem({ behavior: ["left"] } as any)).toBe(true);
+  expect(isExhibitionItem({ behavior: [] } as any)).toBe(false);
+});

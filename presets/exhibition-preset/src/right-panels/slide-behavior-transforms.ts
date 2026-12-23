@@ -29,3 +29,10 @@ export function toggleImageBehavior(behavior: string[], enabled: boolean) {
 export function toggleCoverBehavior(behavior: string[], enabled: boolean) {
   return toggleBehaviorGroup(behavior, coverBehaviors, "cover", enabled);
 }
+
+export function restoreSlideAfterCover(previous: string[], next: string[]) {
+  if (!previous.includes("splash") || next.includes("splash") || next.some((item) => layoutBehaviors.has(item))) {
+    return next;
+  }
+  return [...next, "image"];
+}
