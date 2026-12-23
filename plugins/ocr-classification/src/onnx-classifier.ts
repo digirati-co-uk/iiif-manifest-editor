@@ -1,7 +1,13 @@
 import * as ort from "onnxruntime-web/wasm";
+import { DEFAULT_OCR_ROUTING_PROFILE, type OcrClassifierModel } from "./model-profile";
 import { type OcrClassifierRun, selectOcrDifficulty } from "./ocr-difficulty";
 
-const MODEL_URL = new URL("./assets/ocr_router_efficientnet_b0_threshold_0.15.onnx", import.meta.url).href;
+const MODEL_URLS: Record<OcrClassifierModel, string> = {
+  budget: new URL("./assets/ocr_router_3tier_0.05_efficientnet_b0_budget.onnx", import.meta.url).href,
+  balanced: new URL("./assets/ocr_router_3tier_0.05_efficientnet_b0_balanced.onnx", import.meta.url).href,
+  quality: new URL("./assets/ocr_router_3tier_0.05_efficientnet_b0_quality.onnx", import.meta.url).href,
+  legacy: new URL("./assets/ocr_router_efficientnet_b0_threshold_0.15.onnx", import.meta.url).href,
+};
 const ORT_WASM_MODULE_URL = new URL("./assets/ort-wasm-simd-threaded.mjs", import.meta.url).href;
 const ORT_WASM_BINARY_URL = new URL("./assets/ort-wasm-simd-threaded.wasm", import.meta.url).href;
 
@@ -19,9 +25,10 @@ type LoadedImageSource = {
   dispose: () => void;
 };
 
-let sessionPromise: Promise<ort.InferenceSession> | null = null;
+const sessions = new Map<OcrClassifierModel, Promise<ort.InferenceSession>>();
 
-export async function loadOcrClassifier() {
+export async function loadOcrClassifier(model: OcrClassifierModel = DEFAULT_OCR_ROUTING_PROFILE) {
+  let sessionPromise = sessions.get(model);
   if (!sessionPromise) {
     ort.env.wasm.wasmPaths = {
       mjs: ORT_WASM_MODULE_URL,
@@ -29,20 +36,24 @@ export async function loadOcrClassifier() {
     };
     ort.env.wasm.numThreads = 1;
 
-    sessionPromise = ort.InferenceSession.create(MODEL_URL, {
+    sessionPromise = ort.InferenceSession.create(MODEL_URLS[model], {
       executionProviders: ["wasm"],
       graphOptimizationLevel: "all",
     }).catch((error: unknown) => {
-      sessionPromise = null;
+      sessions.delete(model);
       throw error;
     });
+    sessions.set(model, sessionPromise);
   }
 
   return sessionPromise;
 }
 
-export async function runOcrClassifier(imageBlob: Blob): Promise<OcrClassifierRun> {
-  const session = await loadOcrClassifier();
+export async function runOcrClassifier(
+  imageBlob: Blob,
+  model: OcrClassifierModel = DEFAULT_OCR_ROUTING_PROFILE
+): Promise<OcrClassifierRun> {
+  const session = await loadOcrClassifier(model);
   const image = await loadImageSource(imageBlob);
 
   try {
@@ -58,11 +69,13 @@ export async function runOcrClassifier(imageBlob: Blob): Promise<OcrClassifierRu
       throw new Error(`Model output "${outputName}" was not returned.`);
     }
 
-    const scores = Array.from(outputTensor.data as ArrayLike<number>).map(sigmoid);
+    const logits = outputTensor.data as ArrayLike<number>;
+    const prediction = selectOcrDifficulty(logits);
+    const scores = Array.from(logits, sigmoid);
 
     return {
       scores,
-      prediction: selectOcrDifficulty(scores),
+      prediction: { ...prediction, score: sigmoid(prediction.score) },
       inferenceMs,
     };
   } finally {

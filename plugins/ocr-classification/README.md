@@ -17,6 +17,10 @@ For the complete editor, start with [`manifest-editor`](https://www.npmjs.com/pa
 
 Classify canvas images for OCR difficulty using the plugin’s background action.
 
+Choose a routing profile when starting **Classify OCR difficulty**. Balanced is the default. Budget favors OCR Easy. Quality favors the higher OCR tiers. The selected profile is saved with the task so it can resume with the same model.
+
+The bundled EfficientNet-B0 variants come from the Digirati model repositories. [Budget](https://huggingface.co/Digirati/onnx_ocr_router_3tier_0.05_efficientnet_b0_budget/tree/d17e3455b34010e7c912d0d81286a41991551e93), [Balanced](https://huggingface.co/Digirati/onnx_ocr_router_3tier_0.05_efficientnet_b0_balanced/tree/5888aea0ee9e1513260c8c20c731f93cd8b45dd7), [Quality](https://huggingface.co/Digirati/onnx_ocr_router_3tier_0.05_efficientnet_b0_quality/tree/392437f01e3b7d7be64025ed0fc8873075a37e1b)
+
 ## Quick start
 
 ```sh
