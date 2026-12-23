@@ -37,7 +37,7 @@ export const exhibitionPresetConfig: PresetDefinition = {
   onboarding: {
     id: "exhibition-template-selection",
     mode: "per-resource",
-    autoOpen: false,
+    autoOpen: "empty",
     title: "Choose exhibition format",
     summary: "Pick a starting point for this exhibition.",
     openLabel: "Exhibition formats",

@@ -31,3 +31,13 @@ export function resolvePresetTemplateSelection(
     null
   );
 }
+
+export function isEmptyUnformattedManifest(
+  manifest: { items?: unknown[]; behavior?: readonly string[] } | null | undefined,
+  templates: PresetTemplateDefinition[],
+) {
+  return Boolean(
+    templates.length && manifest?.items?.length === 0 &&
+    !manifest.behavior?.some((item) => item.startsWith("template-") || presetTemplateTypes.has(item))
+  );
+}

@@ -391,6 +391,10 @@ export default function BrowserEditor({
 
   const manifestEditor = useMemo(() => {
     return extendApp(preset, preset.metadata, {
+      // Standalone projects have an explicit creation signal in ShowNewExhibitionFormatChooser.
+      preset: isExhibitionPreset && preset.preset?.onboarding
+        ? { onboarding: { ...preset.preset.onboarding, autoOpen: false } }
+        : undefined,
       leftPanels: [
         {
           divide: true,
@@ -412,7 +416,7 @@ export default function BrowserEditor({
         },
       ],
     });
-  }, [preset, presetPath, id]);
+  }, [preset, presetPath, id, isExhibitionPreset]);
 
   const header = (
     <>
